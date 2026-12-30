@@ -15,6 +15,7 @@ flowchart LR
   Grid --> SUMO
   Fixed[Fixed-time, adaptive, DQN or MARL] --> Core[Core environment]
   Core <-->|TraCI| SUMO
+  Core <-->|HTTP controls and WebSocket snapshots| API[Local simulation API]
   Core --> Pulse[Pulse metrics]
   Pulse --> Files[CSV, JSON, PNG]
 ```
@@ -38,6 +39,16 @@ Setup reuses or creates .venv, installs pinned direct dependencies, checks them 
 open -a XQuartz
 python -m entropy simulate --config configs/default.yaml --scenario normal --seed 42 --gui
 ```
+
+## Real-time simulation API
+
+Start a local service with `python -m entropy serve`. To enable all four controllers, set DQN and MARL to trained checkpoint paths as described [below](#train-cooperative-agents-and-compare-all-four-controllers), then run
+
+```bash
+python -m entropy serve --dqn-model "$DQN" --marl-model "$MARL"
+```
+
+Check availability with `curl -fsS http://127.0.0.1:8765/api/v1/health`. The backend accepts up to four headless sessions. HTTP handles experiment creation, replay and playback controls. WebSockets stream live vehicles, signals, lane queues, decisions and metrics. See the [API contract](docs/API.md) and [Day 5 verification](docs/DAY5.md). The service is local and unauthenticated.
 
 ## Watch the traffic
 

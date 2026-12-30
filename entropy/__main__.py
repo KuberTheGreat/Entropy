@@ -18,6 +18,10 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
+    serve = commands.add_parser("serve", help="Run the local HTTP and WebSocket API")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--dqn-model", type=Path)
+    serve.add_argument("--marl-model", type=Path)
     generate = commands.add_parser("generate")
     simulate = commands.add_parser("simulate")
     replay = commands.add_parser("replay")
@@ -26,7 +30,7 @@ def main() -> None:
     training.add_argument("--controller", choices=["dqn", "marl"], default="dqn")
     training.add_argument("--episodes", type=int, default=30)
     training.add_argument("--training-seed", type=int, default=1001)
-    for command in (generate, simulate, bench, training):
+    for command in (generate, simulate, bench, training, serve):
         command.add_argument("--config", type=Path, default=Path("configs/default.yaml"))
     for command in (generate, simulate):
         command.add_argument("--seed", type=int)
@@ -53,7 +57,15 @@ def main() -> None:
         else:
             cfg = load(args.config, getattr(args, "seed", None))
             scenario = getattr(args, "scenario", None)
-        if args.command in ("simulate", "replay"):
+        if args.command == "serve":
+            from aiohttp import web
+            from entropy.api import create_app
+
+            if not 1 <= args.port <= 65535:
+                parser.error("port must be between 1 and 65535")
+            app = create_app(cfg, args.dqn_model, args.marl_model)
+            web.run_app(app, host="127.0.0.1", port=args.port)
+        elif args.command in ("simulate", "replay"):
             if args.model and args.controller not in ("dqn", "marl"):
                 parser.error("Use --controller dqn or marl with --model")
             if args.delay_ms < 0:

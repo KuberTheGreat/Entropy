@@ -1,6 +1,6 @@
 # Working on ENTROPY
 
-Build a reproducible urban mobility research platform. Preserve the component boundaries and research questions in docs. Day 4 includes cooperative multi-agent training and four-controller benchmarks. Stop before backend development. Obtain explicit approval for backend or frontend work. Keep training and benchmark seeds disjoint and audit all four controllers with the same saved traffic.
+Build a reproducible urban mobility research platform. Preserve the component boundaries and research questions in docs. Day 5 includes the loopback HTTP and WebSocket backend. Stop before frontend development. Obtain explicit approval before building the frontend. Preserve the shared CLI/API episode engine, bounded listeners and clean SUMO shutdown. Keep training and benchmark seeds disjoint and audit all four controllers with the same saved traffic.
 
 - Work from the repository root with .venv and Python 3.11. Support CPU-only macOS on Apple Silicon and Intel where feasible. Use free, open-source dependencies and pin direct versions in both dependency files.
 - Keep changes project-local. Ask before system installation. Never commit secrets, virtual environments, generated networks, runs, caches or checkpoints.

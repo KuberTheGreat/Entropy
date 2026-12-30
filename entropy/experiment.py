@@ -1,4 +1,5 @@
 """Run a fresh or replayed episode with a chosen policy."""
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from hashlib import sha256
@@ -22,9 +23,34 @@ def stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
 
 
-def run(cfg: dict, scenario: str, gui: bool = False, *, policy: str = "fixed_time",
+@dataclass
+class Episode:
+    """Shared CLI and API decision cadence, observations and output recording."""
+    env: Environment
+    metrics: Collector
+    obs: dict | None = None
+
+    def step(self) -> dict:
+        controller = self.env.controller
+        if isinstance(controller, DQN) and len(self.metrics.rows) % round(INTERVAL/controller.dt) == 0:
+            if self.obs is not None:
+                controller.observe(self.obs)
+            controller.decide(self.env.time)
+        self.obs = self.env.step()
+        self.metrics.record(self.obs)
+        return self.obs
+
+    def export(self) -> None:
+        folder = self.env.folder
+        if isinstance(self.env.controller, DQN):
+            (folder/"actions.json").write_text(json.dumps(self.env.controller.actions))
+        if self.metrics.rows:
+            self.metrics.export(folder)
+
+
+def prepare_episode(cfg: dict, scenario: str, gui: bool = False, *, policy: str = "fixed_time",
         source: Path | None = None, destination: Path | None = None,
-        delay: int = 200, auto_close: bool = False, model: Path | None = None) -> Path:
+        delay: int = 200, model: Path | None = None) -> Episode:
     learned = policy in ("dqn", "marl")
     filename = f"{policy}.npz"
     if learned and model is None:
@@ -58,19 +84,19 @@ def run(cfg: dict, scenario: str, gui: bool = False, *, policy: str = "fixed_tim
     (folder / "run.yaml").write_text(yaml.safe_dump(metadata))
     metrics = Collector(replay.planned(folder), cfg["step_s"])
     event("started", folder=folder, planned=metrics.planned, controller=policy)
-    with Environment(cfg, folder, controller, gui, delay) as env:
-        obs = None
+    return Episode(Environment(cfg, folder, controller, gui, delay), metrics)
+
+
+def run(cfg: dict, scenario: str, gui: bool = False, *, policy: str = "fixed_time",
+        source: Path | None = None, destination: Path | None = None,
+        delay: int = 200, auto_close: bool = False, model: Path | None = None) -> Path:
+    episode = prepare_episode(cfg, scenario, gui, policy=policy, source=source,
+                              destination=destination, delay=delay, model=model)
+    with episode.env as env:
         while not env.done:
-            if isinstance(controller, DQN) and len(metrics.rows) % round(INTERVAL/controller.dt) == 0:
-                if obs is not None:
-                    controller.observe(obs)
-                controller.decide(env.time)
-            obs = env.step()
-            metrics.record(obs)
-        if isinstance(controller, DQN):
-            (folder/"actions.json").write_text(json.dumps(controller.actions))
-        metrics.export(folder)
-        event("completed", folder=folder, **metrics.summary())
+            episode.step()
+        episode.export()
+        event("completed", folder=env.folder, **episode.metrics.summary())
         if gui and not auto_close:
             env.hold()
-    return folder
+    return env.folder

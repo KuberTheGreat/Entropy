@@ -35,3 +35,9 @@ Trained a parameter-sharing team of nine signal agents for 30 episodes and evalu
 All 31 tests passed in 35.01 seconds with no skips. The smoke script and accelerated cooperative GUI demo passed. Normal seed 42 replay matched the original MARL actions, summary and time series byte for byte. The audit covered 60 runs and 8,392 completed trips.
 
 No open execution blockers. Further research needs multiple training repetitions and a controlled communication ablation. Stopped before backend development.
+
+# Day 5 · Backend and real-time API
+
+Implemented the loopback HTTP and WebSocket service for all four controllers and extracted the shared episode engine. The [API contract](API.md) covers sessions, playback, replay, network geometry and snapshots. The [verification report](DAY5.md) records 2,400 advancing frames and 26 matching reference files from four concurrent sessions. All 36 tests and the smoke script passed.
+
+The test server was shut down. The service is local, unauthenticated and limited to four active sessions. Checkpoints and output directories remain outside Git. No open Day 5 blockers. Stopped before frontend development.

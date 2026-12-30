@@ -45,3 +45,13 @@ The cooperative policy uses parameter-sharing independent Q-learning. Each signa
 **Learning.** Every three seconds each agent receives the team arrival count divided by the number of agents, minus (0.7 × local halted vehicle-seconds + 0.3 × mean neighboring halted vehicle-seconds) / 10. Queues include incoming non-internal lanes. Only the reward uses the global arrival count. Exploration is independent per signal. A joint step appends one transition per signal to the common 10,000-entry replay buffer and takes one optimizer step after warm-up. The other optimizer and target settings follow Day 3. Format 2 checkpoints store shared weights and training seeds, while format 1 remains reserved for the centralized DQN.
 
 **Interpretation.** This design changes observation scope, decision granularity and reward together. Comparing it with the centralized DQN does not isolate the effect of messages. A controlled communication ablation with multiple independent training seeds would address that question.
+
+## Day 5 · Local simulation service
+
+The CLI and API use the same Episode implementation for scenario preparation, model loading, observations, decision cadence and Pulse exports. Each session owns one Environment, SUMO process, TraCI connection and collector. The server binds to loopback. Operators choose configuration and model paths at startup, and clients reference existing sessions by opaque IDs. Replay uses the verified local inputs and starts at zero.
+
+The aiohttp event loop handles REST requests, snapshots and WebSockets. Blocking SUMO work runs in worker threads. Session locks serialize commands and steps, so pause acknowledgement is a boundary between simulation intervals. One server-wide lock serializes port selection and startup. Another serializes plotting to protect Matplotlib's shared state. Neither is held for continuous simulation stepping.
+
+A playback task targets step length divided by speed in wall seconds, subtracting computation time. It advances one SUMO interval at a time even under load. A slow subscriber sees the most recent complete snapshot and can detect skipped updates using sequence numbers. Each listener holds one notification flag, so pending network writes cannot build an unbounded queue of historical frames. The complete time series remains available on disk.
+
+Sessions start paused. They terminate through the configured horizon, explicit stop, failure or server shutdown. Cleanup closes TraCI and waits for SUMO before exporting nonempty data. Terminal state is published after finalization. Session metadata and frames are retained in a bounded in-memory registry. There is no persistence of active processes. See the [API contract](API.md) for limits and status semantics.

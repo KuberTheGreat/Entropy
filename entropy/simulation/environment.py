@@ -73,9 +73,9 @@ class Environment:
         sim = c.simulation
         departed, arrived = sim.getDepartedIDList(), sim.getArrivedIDList()
         for vehicle in sorted(set(departed).difference(arrived)):
-            c.vehicle.subscribe(vehicle, [tc.VAR_POSITION, tc.VAR_SPEED, tc.VAR_WAITING_TIME,
+            c.vehicle.subscribe(vehicle, [tc.VAR_POSITION, tc.VAR_ANGLE, tc.VAR_SPEED, tc.VAR_WAITING_TIME,
                                           tc.VAR_CO2EMISSION])
-        vehicles = {key: dict(position=v[tc.VAR_POSITION], speed=v[tc.VAR_SPEED],
+        vehicles = {key: dict(position=v[tc.VAR_POSITION], angle=v[tc.VAR_ANGLE], speed=v[tc.VAR_SPEED],
                               waiting=v[tc.VAR_WAITING_TIME], co2=v[tc.VAR_CO2EMISSION])
                     for key, v in c.vehicle.getAllSubscriptionResults().items()}
         lanes = {key: dict(count=v[tc.LAST_STEP_VEHICLE_NUMBER],

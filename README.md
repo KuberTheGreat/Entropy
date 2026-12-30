@@ -4,7 +4,9 @@
 
 Decentralized Multi-Agent Reinforcement Learning for Autonomous Urban Mobility.
 
-How much can intersections accomplish with local information and limited communication? ENTROPY compares fixed-time, vehicle-actuated, centralized DQN and cooperative multi-agent control on identical traffic. The current release runs real microscopic traffic in Eclipse SUMO on CPU. Nine agents exchange local traffic information and select a rule independently every three seconds. See the [Day 4 benchmark](docs/DAY4.md).
+How much can intersections accomplish with local information and limited communication? ENTROPY compares fixed-time, vehicle-actuated, centralized DQN and cooperative multi-agent control on identical traffic. The current release runs real microscopic traffic in Eclipse SUMO on CPU. Nine agents exchange local traffic information and select a rule independently every three seconds. See the [Day 4 benchmark](docs/DAY4.md) and [Day 6 browser verification](docs/DAY6.md).
+
+![ENTROPY Vision comparing fixed-time and cooperative control at 600 seconds](docs/vision.png)
 
 ```mermaid
 flowchart LR
@@ -16,6 +18,7 @@ flowchart LR
   Fixed[Fixed-time, adaptive, DQN or MARL] --> Core[Core environment]
   Core <-->|TraCI| SUMO
   Core <-->|HTTP controls and WebSocket snapshots| API[Local simulation API]
+  API <-->|Paired steps| Vision[Vision browser dashboard]
   Core --> Pulse[Pulse metrics]
   Pulse --> Files[CSV, JSON, PNG]
 ```
@@ -40,6 +43,16 @@ open -a XQuartz
 python -m entropy simulate --config configs/default.yaml --scenario normal --seed 42 --gui
 ```
 
+## Launch ENTROPY Vision
+
+After setup, run `./scripts/vision.sh` from the project root and open [Vision](http://127.0.0.1:8765/). The script finds the newest completed DQN and MARL checkpoints under outputs by timestamp. A fresh clone supports fixed-time and adaptive control immediately after setup. [Train the learned controllers](#train-cooperative-agents-and-compare-all-four-controllers) and restart the server to enable them. No JavaScript build or external map service is required.
+
+1. Choose controllers A and B, traffic demand and a seed. **Run simulation** creates a matched pair of SUMO runs.
+2. Pause, advance one step, or adjust the requested speed. Drag or zoom either map to move both. Switch between isometric and overhead views, or expand one panel. Select any signalized junction to compare its approaches and queues.
+3. Open **Analytics** for trends and B minus A differences. **Export** downloads a paired CSV through the latest displayed step. The final state stays visible. Reset ends the comparison and unlocks the settings.
+
+The nine-junction layout comes from SUMO. Buildings and vegetation are illustrative. Road widths, vehicle sizes and lateral offsets are exaggerated for clarity. The browser uses the same loopback server as the API. Use Ctrl+C to stop it. See [Vision controls, results and limitations](docs/DAY6.md).
+
 ## Real-time simulation API
 
 Start a local service with `python -m entropy serve`. To enable all four controllers, set DQN and MARL to trained checkpoint paths as described [below](#train-cooperative-agents-and-compare-all-four-controllers), then run
@@ -50,7 +63,7 @@ python -m entropy serve --dqn-model "$DQN" --marl-model "$MARL"
 
 Check availability with `curl -fsS http://127.0.0.1:8765/api/v1/health`. The backend accepts up to four headless sessions. HTTP handles experiment creation, replay and playback controls. WebSockets stream live vehicles, signals, lane queues, decisions and metrics. See the [API contract](docs/API.md) and [Day 5 verification](docs/DAY5.md). The service is local and unauthenticated.
 
-## Watch the traffic
+## Watch traffic in native SUMO-GUI
 
 Run `./scripts/demo.sh` for a three-minute simulated rush hour with adaptive signals. This launches XQuartz on macOS when needed. The 1100 × 740 window centers the nine junctions, renders lanes at 4.8× width without altering simulation geometry and enlarges orange vehicles against a dark background. Scroll to zoom out for the ends of the boundary roads. Vehicle size is exaggerated for visibility, so apparent bumper spacing is schematic.
 

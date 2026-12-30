@@ -55,3 +55,11 @@ The aiohttp event loop handles REST requests, snapshots and WebSockets. Blocking
 A playback task targets step length divided by speed in wall seconds, subtracting computation time. It advances one SUMO interval at a time even under load. A slow subscriber sees the most recent complete snapshot and can detect skipped updates using sequence numbers. Each listener holds one notification flag, so pending network writes cannot build an unbounded queue of historical frames. The complete time series remains available on disk.
 
 Sessions start paused. They terminate through the configured horizon, explicit stop, failure or server shutdown. Cleanup closes TraCI and waits for SUMO before exporting nonempty data. Terminal state is published after finalization. Session metadata and frames are retained in a bounded in-memory registry. There is no persistence of active processes. See the [API contract](API.md) for limits and status semantics.
+
+## Day 6 · Vision
+
+The existing aiohttp service serves a small allowlist of packaged HTML, CSS, SVG and JavaScript assets. The browser needs no framework, tile requests or build pipeline. A cached preview is generated with the configured netgenerate settings. The two real episodes start only on Run or Step.
+
+The comparison WebSocket owns both sessions and reuses Day 5's registry, export lock and per-session step locks. The second session replays the first session's sealed inputs. Each credit advances both simulations concurrently and returns a matched frame only when their clocks agree. This deliberate pacing preserves every displayed sample for paired CSV export and avoids two independent free-running clocks. Slow clients reduce the playback rate. Disconnect cleanup waits for active SUMO operations even if the HTTP request is cancelled.
+
+Vision projects the configured SUMO grid into linked canvas views. Static blocks, roads and vegetation are cached per camera. Vehicles and signal indicators use live positions, angle and controlled link states. Interpolation smooths consecutive observations. It does not change exported metrics. The inspector counts each incoming lane once even if several turns share it. Metrics remain available in browser memory until reset, another run or page exit. The original per-controller outputs stay on disk.

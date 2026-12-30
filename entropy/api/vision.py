@@ -1,0 +1,124 @@
+"""Static Vision assets and a lockstep pair of real simulation sessions."""
+import asyncio
+from contextlib import suppress
+import logging
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING, Awaitable, TypeVar
+
+from aiohttp import web, WSMsgType
+
+if TYPE_CHECKING:
+    from . import Service
+
+from entropy.simulation.network import generate
+from .session import FINAL, Session, geometry_for, open_episode
+
+ASSETS = Path(__file__).resolve().parent.parent/"vision"
+
+
+def preview(cfg: dict) -> dict:
+    """Generate the configured road geometry without starting any SUMO process."""
+    with TemporaryDirectory() as temp:
+        return geometry_for(generate(cfg, Path(temp)/"preview.net.xml"))
+
+
+T = TypeVar("T")
+
+
+async def finish_operation(operation: Awaitable[T]) -> T:
+    """A disconnected request must not interrupt SUMO startup, stepping or shutdown."""
+    task = asyncio.ensure_future(operation)
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        await task
+        raise
+
+
+def install(app: web.Application, service: "Service") -> None:
+    async def asset(request: web.Request) -> web.FileResponse:
+        name = request.match_info.get("file", "index.html")
+        if name not in {"index.html", "vision.css", "app.js", "city.js", "mark.svg"}:
+            raise web.HTTPNotFound()
+        return web.FileResponse(ASSETS/name, headers={"Cache-Control": "no-cache",
+            "Content-Security-Policy": "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; frame-ancestors 'none'"})
+
+    cache = {}
+    preview_lock = asyncio.Lock()
+
+    async def config(request: web.Request) -> web.Response:
+        async with preview_lock:
+            if not cache:
+                cache.update(await asyncio.to_thread(preview, service.cfg))
+        return web.json_response({"geometry": cache, **{k: service.cfg[k] for k in
+                                  ("seed", "duration_s", "step_s", "vehicles_per_hour")}})
+
+    async def compare(request: web.Request) -> web.WebSocketResponse:
+        ws = web.WebSocketResponse(heartbeat=20, max_msg_size=2048)
+        await ws.prepare(request)
+        service.sockets.add(ws)
+        pair = []
+        try:
+            spec = await ws.receive_json(timeout=15)
+            if not isinstance(spec, dict) or set(spec) != {"controllers", "scenario", "seed"}:
+                raise ValueError("Supply controllers, scenario and seed")
+            policies, scenario, seed = spec["controllers"], spec["scenario"], spec["seed"]
+            if (not isinstance(policies, list) or len(policies) != 2 or policies[0] == policies[1]
+                    or any(p not in ("fixed_time", "adaptive", "dqn", "marl") for p in policies)):
+                raise ValueError("Choose two different controllers")
+            if any(p in service.models and service.models[p] is None for p in policies):
+                raise ValueError("The selected checkpoint is unavailable")
+            if (not isinstance(scenario, str) or scenario not in service.cfg["vehicles_per_hour"]
+                    or type(seed) is not int or not 0 <= seed < 2**31):
+                raise ValueError("Invalid demand or seed")
+
+            async def create_pair() -> None:
+                async with service.creation:
+                    if not service.available(2):
+                        raise ValueError("Two free simulation slots are required. Close another run first.")
+                    source = None
+                    for policy in policies:
+                        args = await asyncio.to_thread(open_episode, dict(service.cfg, seed=seed),
+                                                       scenario, policy, service.models.get(policy), source)
+                        session = Session(*args, scenario, 1., service.exports)
+                        pair.append(session)
+                        service.register(session)
+                        service.paired.add(session.id)
+                        source = session.episode.env.folder
+
+            await finish_operation(create_pair())
+            if pair[0].geometry != pair[1].geometry:
+                raise ValueError("Traffic inputs do not match")
+            await ws.send_json(dict(type="ready", network=pair[0].geometry,
+                                    states=[s.snapshot() for s in pair]))
+            async for msg in ws:
+                if msg.type != WSMsgType.TEXT or msg.data == "stop":
+                    break
+                if msg.data != "step":
+                    raise ValueError("Expected step or stop")
+                states = await finish_operation(asyncio.gather(*(s.command("step") for s in pair)))
+                if any(s["status"] == "failed" for s in states) or states[0]["time_s"] != states[1]["time_s"]:
+                    raise ValueError("Simulation failed or clocks diverged. Check the server log.")
+                await ws.send_json(dict(type="frame", states=states))
+                if all(s["status"] in FINAL for s in states):
+                    break
+        except (ConnectionError, TimeoutError):
+            pass
+        except Exception as exc:
+            logging.warning("Comparison ended: %s", exc)
+            with suppress(ConnectionError):
+                await ws.send_json({"error": str(exc) if type(exc) is ValueError else "Comparison unavailable. Check SUMO and the server log."})
+        finally:
+            async def cleanup() -> None:
+                await asyncio.gather(*(s.shutdown() for s in pair))
+                for session in pair:
+                    service.paired.discard(session.id)
+                service.sockets.discard(ws)
+                await ws.close()
+
+            await finish_operation(cleanup())
+        return ws
+
+    app.add_routes([web.get("/", asset), web.get("/vision/{file}", asset),
+                    web.get("/api/v1/vision", config), web.get("/api/v1/compare", compare)])

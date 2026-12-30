@@ -41,3 +41,9 @@ No open execution blockers. Further research needs multiple training repetitions
 Implemented the loopback HTTP and WebSocket service for all four controllers and extracted the shared episode engine. The [API contract](API.md) covers sessions, playback, replay, network geometry and snapshots. The [verification report](DAY5.md) records 2,400 advancing frames and 26 matching reference files from four concurrent sessions. All 36 tests and the smoke script passed.
 
 The test server was shut down. The service is local, unauthenticated and limited to four active sessions. Checkpoints and output directories remain outside Git. No open Day 5 blockers. Stopped before frontend development.
+
+# Day 6 · ENTROPY Vision
+
+Implemented a browser dashboard with linked isometric and overhead maps, matched two-controller playback, junction inspection, analytics and paired CSV export. The [Day 6 report](DAY6.md) records 39 passing tests, the headless smoke test, desktop and mobile browser verification, 1,200 exported rows and 13 reference files matching Day 4.
+
+The renderer is designed for the generated grid. Decorative scenery and enlarged vehicle symbols are illustrative. The final frame persists until reset or another run. Stopped before chaos mode.

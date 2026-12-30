@@ -7,6 +7,7 @@ from pathlib import Path
 from aiohttp import web
 
 from entropy.controllers.dqn import read_model
+from .vision import install
 from .session import Conflict, FINAL, Session, open_episode
 
 POLICIES = ("fixed_time", "adaptive", "dqn", "marl")
@@ -61,6 +62,16 @@ class Service:
         self.exports = asyncio.Lock()
         self.sockets: set[web.WebSocketResponse] = set()
         self.closing = False
+        self.paired: set[str] = set()
+
+    def available(self, count: int) -> bool:
+        return not self.closing and sum(s.status not in FINAL for s in self.sessions.values()) + count <= LIMIT
+
+    def register(self, session: Session) -> None:
+        if len(self.sessions) >= 16:
+            oldest = next(k for k, s in self.sessions.items() if s.status in FINAL)
+            del self.sessions[oldest]
+        self.sessions[session.id] = session
 
     def find(self, key: str) -> Session:
         if key not in self.sessions:
@@ -105,15 +116,12 @@ class Service:
         async with self.creation:
             if self.closing:
                 raise web.HTTPServiceUnavailable()
-            if sum(s.status not in FINAL for s in self.sessions.values()) >= LIMIT:
+            if not self.available(1):
                 raise Conflict("Four sessions already active")
             args = await asyncio.to_thread(open_episode, dict(self.cfg, seed=seed),
                                            scenario, policy, model, source)
             session = Session(*args, scenario, speed, self.exports)
-            if len(self.sessions) >= 16:
-                oldest = next(k for k, s in self.sessions.items() if s.status in FINAL)
-                del self.sessions[oldest]
-            self.sessions[session.id] = session
+            self.register(session)
         return web.json_response(session.info(), status=201)
 
     async def get(self, request: web.Request) -> web.Response:
@@ -123,6 +131,8 @@ class Service:
 
     async def control(self, request: web.Request) -> web.Response:
         session = self.find(request.match_info["id"])
+        if session.id in self.paired:
+            raise Conflict("Controlled by Vision")
         data = await body(request, {"action", "speed"})
         action = data.get("action")
         if action not in ("resume", "pause", "step", "speed", "stop"):
@@ -191,5 +201,6 @@ def create_app(cfg: dict, dqn_model: Path | None = None,
         web.post(base+"/{id}/control", service.control),
         web.get(base+"/{id}/stream", service.stream),
     ])
+    install(app, service)
     app.on_shutdown.append(service.shutdown)
     return app

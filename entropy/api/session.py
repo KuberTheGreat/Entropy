@@ -19,16 +19,20 @@ class Conflict(Exception):
     """The requested command does not apply to the current state."""
 
 
-def open_episode(cfg: dict, scenario: str, policy: str, model: Path | None,
-                 source: Path | None) -> tuple[Episode, dict, dict]:
-    ep = prepare_episode(cfg, scenario, policy=policy, model=model, source=source)
-    net = sumolib.net.readNet(str(ep.env.folder/"grid.net.xml"))
-    geometry = {
+def geometry_for(net: sumolib.net.Net) -> dict:
+    return {
         "lanes": {lane.getID(): lane.getShape() for edge in net.getEdges()
                   for lane in edge.getLanes()},
         "junctions": {tls.getID(): net.getNode(tls.getID()).getCoord()
                       for tls in net.getTrafficLights()},
     }
+
+
+def open_episode(cfg: dict, scenario: str, policy: str, model: Path | None,
+                 source: Path | None) -> tuple[Episode, dict, dict]:
+    ep = prepare_episode(cfg, scenario, policy=policy, model=model, source=source)
+    net = sumolib.net.readNet(str(ep.env.folder/"grid.net.xml"))
+    geometry = geometry_for(net)
     manifest = json.loads((ep.env.folder/"manifest.json").read_text())
     ep.env.__enter__()
     try:

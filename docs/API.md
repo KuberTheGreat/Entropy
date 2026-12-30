@@ -1,6 +1,6 @@
 # ENTROPY local API · v1
 
-This server runs headless SUMO on the same machine as its clients. All simulations use the CLI episode engine. Only the operator supplies model and configuration paths. There is no browser UI.
+This server runs headless SUMO on the same machine as its clients. All simulations use the CLI episode engine. Only the operator supplies model and configuration paths. The same listener serves [ENTROPY Vision](DAY6.md) at the root path.
 
 ## Start
 
@@ -75,7 +75,7 @@ Completed, stopped and failed sessions are terminal. The HTTP error body has an 
 Connect to `ws://127.0.0.1:8765/api/v1/sessions/{id}/stream`. The first message is the current snapshot. Later messages contain complete snapshots after updates. Send controls by HTTP. Sending data on this socket closes it. Each listener has one pending notification. Slow clients can skip intermediate snapshots and must use sequence gaps to detect this. A final snapshot precedes normal server closure of the stream. Reconnect to receive the latest state. Use the exported CSV for every step.
 
 - Metadata contains id, controller, scenario, seed, step_s, duration_s, planned, run, status, sequence, time_s, speed and error. The run field names a directory under the configured output root.
-- `frame.vehicles` maps each ID to position [x, y] in network meters, speed in m/s, current consecutive waiting seconds and a modeled CO₂ rate in mg/s. Positions and lane shapes use the same coordinate system.
+- `frame.vehicles` maps each ID to position [x, y] in network meters, heading angle in SUMO degrees clockwise from north, speed in m/s, current consecutive waiting seconds and a modeled CO₂ rate in mg/s. Positions and lane shapes use the same coordinate system.
 - `frame.signals` maps each junction to the SUMO link state string. Match character indices to controlled_lanes. Multiple turns may share a lane. `frame.lanes` contains count and queue for each non-internal lane.
 - `frame.departed`, `frame.arrived` and `frame.teleports` are ID lists for the latest step. `frame.time` is its end time in seconds.
 - `frame.metrics` holds the latest [Pulse row](../README.md#reading-pulse) or null before the first step. `frame.decision` is null for conventional controllers and before the first learned decision. Otherwise it includes time_s and rules, a single integer for DQN or a junction-to-integer map for MARL. Rule definitions are in [architecture](ARCHITECTURE.md).
@@ -86,3 +86,15 @@ Connect to `ws://127.0.0.1:8765/api/v1/sessions/{id}/stream`. The first message 
 With all four models or policies available and no other active sessions, run `python scripts/verify_api.py --port 8765` from the project environment. It creates four concurrent sessions on normal demand with seed 42, checks input hashes and consumes their WebSockets through completion at requested 50× playback. Add `--reference BENCHMARK_DIR/normal/42` to compare files byte for byte against a matched local benchmark. For a nondefault output directory supply `--output PATH`.
 
 This is an unauthenticated local research service. Keep it on a trusted machine. It accepts localhost and 127.0.0.1 hostnames and restricts browser origins to the same host and port. It has no remote deployment, user isolation or durable session database. Four sessions may be active, including paused sessions. At most 16 are retained in memory. The oldest terminal entry is evicted first. Files remain on disk after eviction or restart. A finished session writes session.json with accepted commands and their simulation times. CLI replay can reuse the run directory after restart. No frame-rate guarantee is made.
+
+## Vision comparison protocol
+
+GET `/api/v1/vision` returns generated road geometry and the configured defaults without creating simulation sessions. Connect to `ws://127.0.0.1:8765/api/v1/compare` and send one JSON text message within 15 seconds, for example
+
+```json
+{"controllers":["fixed_time","marl"],"scenario":"normal","seed":42}
+```
+
+Choose two distinct available controllers. The server reserves two slots under the creation lock, prepares A, restores its checked inputs for B and verifies equality of the networks and hashes. The first reply has type ready, a network object, and two session snapshots in states ordered A then B. Send the literal text `step` once per interval. Each frame reply contains both updated snapshots at the same simulation time. The browser sends only one outstanding request. Sessions use manual stepping and therefore remain paused in the individual HTTP listings during playback. The browser tracks playback speed separately. Individual HTTP control returns 409 while the pair is owned by Vision.
+
+The last frame contains both summaries. The server closes the socket on completion. Send `stop` or disconnect to stop both sessions early. A comparison error carries an error string and ends the pair. Unlike ordinary read-only session streams, the comparison socket owns the two SUMO children. A new comparison starts from zero.

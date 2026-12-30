@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0e13" />
+    <title>ENTROPY Vision · Traffic simulation</title>
+    <link rel="icon" href="/vision/mark.svg" />
+    <link rel="stylesheet" href="/vision/vision.css" />
+    <script type="module" src="/vision/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <img src="/vision/mark.svg" width="31" alt="" />ENTROPY <span>VISION</span>
+        </div>
+        <nav aria-label="Workspace">
+          <button id="sim" aria-pressed="true"><i data-icon="grid"></i>Simulation</button>
+          <button id="stats" aria-pressed="false"><i data-icon="chart"></i>Analytics</button>
+        </nav>
+        <div id="health"><b></b><span>Connecting</span></div>
+        <button class="icon" id="help" title="Guide & shortcuts" aria-label="Guide and shortcuts">
+          <i data-icon="help"></i>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="setup">
+        <h1>Controller comparison</h1>
+        <div class="settings">
+          <label class="field"
+            ><i data-icon="cars"></i
+            ><select id="scenario" aria-label="Traffic demand"></select
+            ><i data-icon="down"></i
+          ></label>
+          <label class="field"
+            >Seed
+            <input type="number" min="0" max="2147483647" value="42" id="seed" aria-label="Random seed"
+          /></label>
+          <button id="export" disabled><i data-icon="download"></i><span>Export</span></button>
+        </div>
+      </section>
+      <p hidden role="alert" id="error"></p>
+      <div id="simulation">
+        <section class="duo" aria-label="Matched simulations"></section>
+        <div class="legend">
+          <span><i data-icon="link"></i><span id="matched">Linked views</span></span>
+          <span><b class="car"></b>Vehicle</span><span><b class="green"></b>Go</span
+          ><span><b class="yellow"></b>Yellow</span><span><b class="red"></b>Stop</span>
+          <span class="tip">Select a junction to inspect</span>
+        </div>
+      </div>
+      <section id="analytics" hidden>
+        <div class="plot">
+          <div class="plothead">
+            <label class="field"
+              ><select id="metric" aria-label="Chart metric"></select
+              ><i data-icon="down"></i
+            ></label>
+            <div id="series"></div>
+          </div>
+          <canvas id="chart" aria-label="Metric over simulation time"></canvas>
+          <p id="no-data">Start a simulation to see live trends.</p>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="playback" aria-label="Playback">
+        <button id="run" disabled><i data-icon="play"></i><span>Run simulation</span></button>
+        <button
+          class="icon"
+          id="step"
+          title="Advance one step (→)"
+          aria-label="Advance one step"
+          disabled
+        >
+          <i data-icon="step"></i>
+        </button>
+        <button class="icon" id="reset" title="Stop and reset (R)" aria-label="Stop and reset" disabled>
+          <i data-icon="reset"></i>
+        </button>
+        <div class="time">
+          <span id="clock">00:00</span
+          ><progress value="0" max="600" aria-label="Simulation progress"></progress
+          ><span id="end">—</span>
+        </div>
+        <label class="field"
+          ><i data-icon="speed"></i
+          ><select id="speed" aria-label="Playback speed">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option selected value="5">5×</option>
+            <option value="10">10×</option>
+            <option value="20">20×</option>
+            <option value="50">50×</option></select
+          ><i data-icon="down"></i
+        ></label>
+      </section>
+      <footer><span id="phase" role="status">Loading network</span><span id="network"></span></footer>
+    </main>
+    <template id="panel">
+      <article>
+        <div class="heading">
+          <strong></strong>
+          <label
+            ><select class="controller"></select
+            ><i data-icon="down"></i
+          ></label>
+          <button class="icon expand"><i data-icon="expand"></i></button>
+        </div>
+        <div class="map">
+          <canvas tabindex="0"></canvas>
+          <div class="tools">
+            <button class="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+            <button class="minus" title="Zoom out" aria-label="Zoom out">
+              <i data-icon="minus"></i>
+            </button>
+            <button class="fit" title="Recenter" aria-label="Recenter"><i data-icon="fit"></i></button>
+          </div>
+          <button class="projection" title="Change view">
+            <i data-icon="layers"></i><span>3D</span>
+          </button>
+          <div class="inspect" hidden></div>
+        </div>
+        <div class="kpis"></div>
+      </article>
+    </template>
+    <dialog>
+      <button class="icon close" aria-label="Close guide"><i data-icon="close"></i></button>
+      <h2>Using Vision</h2>
+      <p>
+        Choose two controllers, traffic demand and a seed. Both simulations use identical routes and
+        departure schedules. Playback advances the pair together.
+      </p>
+      <p>
+        Drag to pan, scroll to zoom or switch to a top view. Select a junction for local queues and
+        signal state. Buildings are illustrative. Roads, vehicles and signals come from SUMO.
+      </p>
+      <p>
+        Open Analytics for trends. Export saves both time series to CSV. Reset ends the pair and unlocks
+        settings. Leaving the page also ends the pair.
+      </p>
+      <p>Unavailable controllers require trained checkpoints at server startup.</p>
+      <div class="keys"><kbd>Space</kbd> Play / pause <kbd>→</kbd> Step <kbd>R</kbd> Reset</div>
+    </dialog>
+  </body>
+</html>

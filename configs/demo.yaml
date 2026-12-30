@@ -1,0 +1,8 @@
+grid: {rows: 3, columns: 3, spacing_m: 200, lanes: 1, speed_mps: 13.89}
+signal: {green_s: 15, yellow_s: 4, all_red_s: 2}
+vehicles_per_hour: {low: 360, normal: 1080, rush-hour: 2160}
+duration_s: 180
+step_s: 0.1
+seed: 42
+output_dir: outputs
+adaptive: {min_green_s: 6, max_green_s: 25}

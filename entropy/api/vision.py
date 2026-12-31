@@ -1,6 +1,7 @@
 """Static Vision assets and a lockstep pair of real simulation sessions."""
 import asyncio
 from contextlib import suppress
+import json
 import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,6 +13,7 @@ if TYPE_CHECKING:
     from . import Service
 
 from entropy.simulation.network import generate
+from entropy.simulation.chaos import Chaos
 from .session import FINAL, Session, geometry_for, open_episode
 
 ASSETS = Path(__file__).resolve().parent.parent/"vision"
@@ -82,6 +84,7 @@ def install(app: web.Application, service: "Service") -> None:
                         args = await asyncio.to_thread(open_episode, dict(service.cfg, seed=seed),
                                                        scenario, policy, service.models.get(policy), source)
                         session = Session(*args, scenario, 1., service.exports)
+                        session.episode.env.chaos = Chaos(session.geometry["roads"], service.cfg)
                         pair.append(session)
                         service.register(session)
                         service.paired.add(session.id)
@@ -96,11 +99,26 @@ def install(app: web.Application, service: "Service") -> None:
                 if msg.type != WSMsgType.TEXT or msg.data == "stop":
                     break
                 if msg.data != "step":
-                    raise ValueError("Expected step or stop")
+                    # Validate both sides before either one advances. Event errors
+                    # are recoverable and never consume a simulation interval.
+                    try:
+                        command = json.loads(msg.data)
+                        if not isinstance(command, dict) or set(command) != {"event"}:
+                            raise ValueError("Expected an event, step or stop")
+                        for session in pair:
+                            session.episode.env.chaos.validate(command["event"])
+                    except ValueError as exc:
+                        await ws.send_json(dict(type="rejected", error=str(exc)))
+                        continue
+                    for session in pair:
+                        session.episode.env.chaos.pending.append(command["event"])
                 states = await finish_operation(asyncio.gather(*(s.command("step") for s in pair)))
                 if any(s["status"] == "failed" for s in states) or states[0]["time_s"] != states[1]["time_s"]:
                     raise ValueError("Simulation failed or clocks diverged. Check the server log.")
-                await ws.send_json(dict(type="frame", states=states))
+                result = dict(type="frame", states=states)
+                if msg.data != "step":
+                    result["event"] = pair[0].episode.env.chaos.events[-1]
+                await ws.send_json(result)
                 if all(s["status"] in FINAL for s in states):
                     break
         except (ConnectionError, TimeoutError):

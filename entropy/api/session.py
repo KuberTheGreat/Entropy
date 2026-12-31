@@ -10,6 +10,7 @@ from uuid import uuid4
 import sumolib
 
 from entropy.controllers.dqn import DQN
+from entropy.simulation.chaos import routes
 from entropy.experiment import Episode, prepare_episode
 
 FINAL = {"completed", "stopped", "failed"}
@@ -21,6 +22,7 @@ class Conflict(Exception):
 
 def geometry_for(net: sumolib.net.Net) -> dict:
     return {
+        "roads": routes(net),
         "lanes": {lane.getID(): lane.getShape() for edge in net.getEdges()
                   for lane in edge.getLanes()},
         "junctions": {tls.getID(): net.getNode(tls.getID()).getCoord()
@@ -109,6 +111,7 @@ class Session:
             if isinstance(policy, DQN):
                 when, rules = policy.actions[-1]
                 decision = dict(time_s=when, rules=rules)
+            self.meta["planned"] = self.episode.metrics.planned
             self.frame = dict(**obs, metrics=self.episode.metrics.rows[-1], decision=decision)
             if obs["time"] >= self.meta["duration_s"]:
                 await self._finish("completed")

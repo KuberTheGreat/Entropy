@@ -71,3 +71,32 @@ def test_disconnect_releases_both_sessions(tmp_path):
                         break
                     await asyncio.sleep(.05)
     asyncio.run(check())
+
+
+def test_matched_interventions_and_nonfatal_rejection(tmp_path):
+    async def check():
+        async with server(tmp_path) as client:
+            async with client.ws_connect(BASE+"/compare") as ws:
+                await ws.send_json(SPEC)
+                ready = await ws.receive_json(timeout=15)
+                assert len(ready["network"]["roads"]) == 24
+                rescue = dict(kind="ambulance", edge="A1B1", priority=True)
+                for t, request in enumerate([
+                    rescue, dict(kind="incident", edge="B0B1", duration_s=30),
+                    dict(kind="surge", edge="A2B2", duration_s=60), dict(kind="clear")
+                ]):
+                    await ws.send_json({"event": request})
+                    msg = await ws.receive_json(timeout=5)
+                    assert msg["event"] == dict(request, time_s=t)
+                    for state in msg["states"]:
+                        assert state["time_s"] == t+1
+                        assert state["frame"]["chaos"]["ambulance"]["priority"]
+                    await ws.send_json({"event": rescue})
+                    assert (await ws.receive_json(timeout=5))["type"] == "rejected"
+                await ws.send_str("step")
+                left, right = (await ws.receive_json(timeout=10))["states"]
+                assert left["planned"] == right["planned"] == 4
+                assert not left["frame"]["chaos"]["road"] and not right["frame"]["chaos"]["surge"]
+                assert (tmp_path/left["run"]/"events.json").read_bytes() == (
+                    tmp_path/right["run"]/"events.json").read_bytes()
+    asyncio.run(check())

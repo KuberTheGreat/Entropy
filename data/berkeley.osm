@@ -1,0 +1,1128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" attribution="https://www.openstreetmap.org/copyright">
+  <node id="53042661" lat="37.8726947" lon="-122.2707416" />
+  <node id="53050565" lat="37.8699820" lon="-122.2705593">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53050568" lat="37.8703135" lon="-122.2680638">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53050570" lat="37.8703523" lon="-122.2677830">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53076888" lat="37.8713586" lon="-122.2668618" />
+  <node id="53096073" lat="37.8676082" lon="-122.2677198">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53096076" lat="37.8685060" lon="-122.2678192">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53096078" lat="37.8694097" lon="-122.2678946">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53096079" lat="37.8700674" lon="-122.2680021" />
+  <node id="53096083" lat="37.8711745" lon="-122.2682891">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53096121" lat="37.8712486" lon="-122.2677134">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53113774" lat="37.8692027" lon="-122.2693160" />
+  <node id="53113776" lat="37.8683252" lon="-122.2691351" />
+  <node id="53116966" lat="37.8717031" lon="-122.2718930" />
+  <node id="53121257" lat="37.8708753" lon="-122.2706377" />
+  <node id="53122849" lat="37.8690618" lon="-122.2704630">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="53122850" lat="37.8681684" lon="-122.2703646" />
+  <node id="53122851" lat="37.8672771" lon="-122.2702642" />
+  <node id="56856544" lat="37.8719052" lon="-122.2706690">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="57066394" lat="37.8696978" lon="-122.2728172">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="57066399" lat="37.8698334" lon="-122.2716906" />
+  <node id="230987450" lat="37.8705621" lon="-122.2682057" />
+  <node id="231010139" lat="37.8717074" lon="-122.2707319" />
+  <node id="231012074" lat="37.8720013" lon="-122.2706321" />
+  <node id="239669186" lat="37.8705929" lon="-122.2659471">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="239669201" lat="37.8696545" lon="-122.2658635" />
+  <node id="239669244" lat="37.8687079" lon="-122.2662643" />
+  <node id="240448951" lat="37.8717674" lon="-122.2717436" />
+  <node id="240448954" lat="37.8716787" lon="-122.2717253" />
+  <node id="240448956" lat="37.8718102" lon="-122.2707283">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="240448958" lat="37.8721005" lon="-122.2684119">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="240448966" lat="37.8723704" lon="-122.2719723" />
+  <node id="259581500" lat="37.8675894" lon="-122.2678550">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="259581501" lat="37.8684828" lon="-122.2679528">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="259581502" lat="37.8693856" lon="-122.2680382">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="260541178" lat="37.8700158" lon="-122.2678638" />
+  <node id="260541180" lat="37.8701478" lon="-122.2680150" />
+  <node id="260541181" lat="37.8702423" lon="-122.2680382" />
+  <node id="275806309" lat="37.8696607" lon="-122.2659920" />
+  <node id="275806439" lat="37.8692613" lon="-122.2678931" />
+  <node id="279995676" lat="37.8706324" lon="-122.2682253" />
+  <node id="307508301" lat="37.8705793" lon="-122.2706155" />
+  <node id="307508314" lat="37.8704927" lon="-122.2706060" />
+  <node id="317113719" lat="37.8725684" lon="-122.2707266" />
+  <node id="317113720" lat="37.8721810" lon="-122.2706468" />
+  <node id="318886307" lat="37.8694544" lon="-122.2680323" />
+  <node id="318886314" lat="37.8689931" lon="-122.2678772" />
+  <node id="354052325" lat="37.8718127" lon="-122.2713923" />
+  <node id="407681224" lat="37.8701401" lon="-122.2693958" />
+  <node id="407681226" lat="37.8686678" lon="-122.2678389" />
+  <node id="407681229" lat="37.8691664" lon="-122.2678917" />
+  <node id="407681234" lat="37.8692013" lon="-122.2680352" />
+  <node id="407681235" lat="37.8686296" lon="-122.2679664" />
+  <node id="407681244" lat="37.8681595" lon="-122.2679194" />
+  <node id="407681246" lat="37.8677582" lon="-122.2678738" />
+  <node id="407681248" lat="37.8681690" lon="-122.2677795" />
+  <node id="407681250" lat="37.8677693" lon="-122.2677339" />
+  <node id="407681294" lat="37.8695358" lon="-122.2678935" />
+  <node id="411666787" lat="37.8713405" lon="-122.2670091" />
+  <node id="541005965" lat="37.8720445" lon="-122.2695737" />
+  <node id="541005976" lat="37.8719594" lon="-122.2695565" />
+  <node id="1027296388" lat="37.8704783" lon="-122.2681750" />
+  <node id="1419619802" lat="37.8692191" lon="-122.2704825" />
+  <node id="1419619809" lat="37.8698136" lon="-122.2705493" />
+  <node id="1928227977" lat="37.8682441" lon="-122.2697331" />
+  <node id="1928227983" lat="37.8688580" lon="-122.2721402" />
+  <node id="1928227987" lat="37.8688935" lon="-122.2718449" />
+  <node id="1928227995" lat="37.8689563" lon="-122.2713314" />
+  <node id="1928228004" lat="37.8689910" lon="-122.2710493" />
+  <node id="1928228049" lat="37.8691399" lon="-122.2698190" />
+  <node id="1928228237" lat="37.8697522" lon="-122.2723212" />
+  <node id="1928228241" lat="37.8697895" lon="-122.2720274" />
+  <node id="1928228250" lat="37.8698943" lon="-122.2712204" />
+  <node id="1944545590" lat="37.8719377" lon="-122.2706486" />
+  <node id="1944545592" lat="37.8719634" lon="-122.2706378" />
+  <node id="1957629532" lat="37.8693539" lon="-122.2682103" />
+  <node id="1957629533" lat="37.8702771" lon="-122.2683267" />
+  <node id="1996736233" lat="37.8713548" lon="-122.2668929" />
+  <node id="2053883367" lat="37.8704123" lon="-122.2673289" />
+  <node id="2069144153" lat="37.8702442" lon="-122.2685795" />
+  <node id="2070375744" lat="37.8713245" lon="-122.2671331" />
+  <node id="2086667404" lat="37.8684557" lon="-122.2681134" />
+  <node id="2086667414" lat="37.8713089" lon="-122.2672423" />
+  <node id="2086696540" lat="37.8694286" lon="-122.2677907" />
+  <node id="2086696661" lat="37.8703654" lon="-122.2676889" />
+  <node id="2086696681" lat="37.8685334" lon="-122.2676618" />
+  <node id="2086696696" lat="37.8698079" lon="-122.2678781" />
+  <node id="2124160133" lat="37.8707636" lon="-122.2677397" />
+  <node id="2146034303" lat="37.8697075" lon="-122.2726933" />
+  <node id="2146034319" lat="37.8705219" lon="-122.2706092" />
+  <node id="2146034332" lat="37.8706934" lon="-122.2720738" />
+  <node id="2146034347" lat="37.8713087" lon="-122.2706856" />
+  <node id="2146034360" lat="37.8717572" lon="-122.2711327" />
+  <node id="2212505088" lat="37.8704691" lon="-122.2668923" />
+  <node id="2252953560" lat="37.8718409" lon="-122.2719116" />
+  <node id="2283661423" lat="37.8717160" lon="-122.2677628" />
+  <node id="2291835223" lat="37.8696518" lon="-122.2661034" />
+  <node id="2298649726" lat="37.8691247" lon="-122.2692999" />
+  <node id="2327839087" lat="37.8700869" lon="-122.2698105" />
+  <node id="2398630635" lat="37.8703948" lon="-122.2681260" />
+  <node id="2405841697" lat="37.8704891" lon="-122.2667383" />
+  <node id="2420456627" lat="37.8689925" lon="-122.2704559" />
+  <node id="2420456628" lat="37.8690184" lon="-122.2708239" />
+  <node id="2420456632" lat="37.8690723" lon="-122.2703688" />
+  <node id="2420456633" lat="37.8687355" lon="-122.2704296" />
+  <node id="2420456634" lat="37.8673413" lon="-122.2702730" />
+  <node id="2420456639" lat="37.8690499" lon="-122.2705666" />
+  <node id="2420456640" lat="37.8691384" lon="-122.2704713" />
+  <node id="2420456645" lat="37.8700692" lon="-122.2705596" />
+  <node id="2957619156" lat="37.8720304" lon="-122.2689786" />
+  <node id="3064295837" lat="37.8686449" lon="-122.2667632" />
+  <node id="3189861633" lat="37.8713759" lon="-122.2667264" />
+  <node id="3221136653" lat="37.8704764" lon="-122.2668362" />
+  <node id="3221136660" lat="37.8704519" lon="-122.2670245" />
+  <node id="3221146916" lat="37.8699675" lon="-122.2706678" />
+  <node id="3221163205" lat="37.8723026" lon="-122.2719638" />
+  <node id="3515605749" lat="37.8696600" lon="-122.2659699" />
+  <node id="3516414499" lat="37.8707437" lon="-122.2716762" />
+  <node id="3520889352" lat="37.8701851" lon="-122.2690603" />
+  <node id="3520889353" lat="37.8710525" lon="-122.2692507" />
+  <node id="3793693384" lat="37.8686232" lon="-122.2669473" />
+  <node id="3793693385" lat="37.8686940" lon="-122.2663830" />
+  <node id="3793693387" lat="37.8686962" lon="-122.2663656" />
+  <node id="4070600859" lat="37.8706844" lon="-122.2721450" />
+  <node id="4168189943" lat="37.8686918" lon="-122.2679738" />
+  <node id="4168189946" lat="37.8699557" lon="-122.2679990" />
+  <node id="4168189952" lat="37.8716589" lon="-122.2722216" />
+  <node id="4168207049" lat="37.8682619" lon="-122.2677882" />
+  <node id="4168207053" lat="37.8713438" lon="-122.2677217" />
+  <node id="4168207054" lat="37.8720052" lon="-122.2677962" />
+  <node id="4188788141" lat="37.8705789" lon="-122.2660473" />
+  <node id="4226423160" lat="37.8716821" lon="-122.2717960" />
+  <node id="4226423161" lat="37.8717343" lon="-122.2707352" />
+  <node id="4226423162" lat="37.8717434" lon="-122.2718080" />
+  <node id="4226423163" lat="37.8717965" lon="-122.2708327" />
+  <node id="4226423164" lat="37.8718249" lon="-122.2719094" />
+  <node id="4226423165" lat="37.8718382" lon="-122.2705085" />
+  <node id="4226423166" lat="37.8718823" lon="-122.2708476" />
+  <node id="4226423167" lat="37.8719235" lon="-122.2705247" />
+  <node id="4226423168" lat="37.8719400" lon="-122.2697085" />
+  <node id="4226423169" lat="37.8719832" lon="-122.2706348" />
+  <node id="4226423170" lat="37.8720264" lon="-122.2684056" />
+  <node id="4226423171" lat="37.8720651" lon="-122.2694121" />
+  <node id="4240959861" lat="37.8676631" lon="-122.2678632" />
+  <node id="4240959862" lat="37.8676812" lon="-122.2677262" />
+  <node id="4240959866" lat="37.8681015" lon="-122.2703572" />
+  <node id="4240959868" lat="37.8681771" lon="-122.2702699" />
+  <node id="4240959869" lat="37.8682327" lon="-122.2703717" />
+  <node id="4240959871" lat="37.8684084" lon="-122.2679456" />
+  <node id="4240959872" lat="37.8684366" lon="-122.2678101" />
+  <node id="4240959873" lat="37.8685533" lon="-122.2679590" />
+  <node id="4240959874" lat="37.8685804" lon="-122.2678274" />
+  <node id="4240959878" lat="37.8693087" lon="-122.2680423" />
+  <node id="4240959879" lat="37.8693424" lon="-122.2678944" />
+  <node id="4240959880" lat="37.8694775" lon="-122.2678975" />
+  <node id="4240959881" lat="37.8698971" lon="-122.2705591" />
+  <node id="4240959882" lat="37.8699944" lon="-122.2704671" />
+  <node id="4240959884" lat="37.8702798" lon="-122.2677957" />
+  <node id="4240959885" lat="37.8704552" lon="-122.2677692" />
+  <node id="4240959886" lat="37.8708066" lon="-122.2706404" />
+  <node id="4240959887" lat="37.8708637" lon="-122.2707291" />
+  <node id="4240959888" lat="37.8708891" lon="-122.2705284" />
+  <node id="4240962989" lat="37.8709399" lon="-122.2706428" />
+  <node id="4240962990" lat="37.8710932" lon="-122.2682811" />
+  <node id="4240962991" lat="37.8711564" lon="-122.2684250" />
+  <node id="4240962992" lat="37.8711277" lon="-122.2677100" />
+  <node id="4240962993" lat="37.8711914" lon="-122.2681616" />
+  <node id="4240962994" lat="37.8712355" lon="-122.2678195" />
+  <node id="4240962995" lat="37.8712570" lon="-122.2682973" />
+  <node id="4240962996" lat="37.8712607" lon="-122.2676110" />
+  <node id="4240963005" lat="37.8726294" lon="-122.2707338" />
+  <node id="4622849763" lat="37.8703895" lon="-122.2675056" />
+  <node id="4978061221" lat="37.8706975" lon="-122.2720413" />
+  <node id="4978061222" lat="37.8707721" lon="-122.2714518" />
+  <node id="4978061225" lat="37.8717011" lon="-122.2715562" />
+  <node id="5103148227" lat="37.8697404" lon="-122.2724139" />
+  <node id="5483224097" lat="37.8686847" lon="-122.2664653" />
+  <node id="5483224098" lat="37.8685963" lon="-122.2671613" />
+  <node id="5483224103" lat="37.8713448" lon="-122.2669741" />
+  <node id="5483224120" lat="37.8682088" lon="-122.2700093" />
+  <node id="5483224223" lat="37.8681868" lon="-122.2701760" />
+  <node id="5483224245" lat="37.8706587" lon="-122.2723549" />
+  <node id="5483224247" lat="37.8697775" lon="-122.2721220" />
+  <node id="5641539627" lat="37.8683148" lon="-122.2692119" />
+  <node id="5641539629" lat="37.8683896" lon="-122.2691485" />
+  <node id="5641539631" lat="37.8683351" lon="-122.2690544" />
+  <node id="5994837982" lat="37.8691382" lon="-122.2693027" />
+  <node id="5994837983" lat="37.8692119" lon="-122.2692485" />
+  <node id="5994837984" lat="37.8691926" lon="-122.2693969" />
+  <node id="6091666698" lat="37.8709780" lon="-122.2698220" />
+  <node id="6362136503" lat="37.8694466" lon="-122.2676407" />
+  <node id="6387500357" lat="37.8713896" lon="-122.2666240" />
+  <node id="6410508152" lat="37.8697629" lon="-122.2680104" />
+  <node id="6410508153" lat="37.8710511" lon="-122.2677134" />
+  <node id="6410508154" lat="37.8694969" lon="-122.2680308" />
+  <node id="6561896534" lat="37.8683856" lon="-122.2678042" />
+  <node id="6561896535" lat="37.8681955" lon="-122.2679232" />
+  <node id="7065572195" lat="37.8701306" lon="-122.2679215" />
+  <node id="7065572196" lat="37.8702301" lon="-122.2679636" />
+  <node id="7065572197" lat="37.8702562" lon="-122.2679895" />
+  <node id="7071604250" lat="37.8708237" lon="-122.2682524" />
+  <node id="7071604253" lat="37.8700850" lon="-122.2678313" />
+  <node id="7440167741" lat="37.8703336" lon="-122.2679283" />
+  <node id="9428643305" lat="37.8698788" lon="-122.2678733" />
+  <node id="9428643306" lat="37.8701321" lon="-122.2678235" />
+  <node id="9428645376" lat="37.8705018" lon="-122.2677630" />
+  <node id="9428645379" lat="37.8706935" lon="-122.2682339" />
+  <node id="9428645380" lat="37.8709952" lon="-122.2682713" />
+  <node id="9428645386" lat="37.8713450" lon="-122.2683100" />
+  <node id="9428645387" lat="37.8713804" lon="-122.2677265" />
+  <node id="9428645388" lat="37.8719342" lon="-122.2683927" />
+  <node id="9921760697" lat="37.8683030" lon="-122.2703796" />
+  <node id="9921967749" lat="37.8710640" lon="-122.2691500" />
+  <node id="9921967768" lat="37.8720930" lon="-122.2691941" />
+  <node id="9922028370" lat="37.8709695" lon="-122.2698904" />
+  <node id="9922028371" lat="37.8709326" lon="-122.2701830" />
+  <node id="9922028372" lat="37.8710748" lon="-122.2690658" />
+  <node id="9922028373" lat="37.8711084" lon="-122.2688025" />
+  <node id="9922028377" lat="37.8715744" lon="-122.2677475" />
+  <node id="9924159947" lat="37.8702425" lon="-122.2678029" />
+  <node id="10747551950" lat="37.8703717" lon="-122.2676403" />
+  <node id="12156650570" lat="37.8701059" lon="-122.2696626" />
+  <node id="12156650572" lat="37.8709394" lon="-122.2701288" />
+  <node id="12156690145" lat="37.8701529" lon="-122.2693005" />
+  <node id="12156690148" lat="37.8692354" lon="-122.2690768" />
+  <node id="12803986372" lat="37.8692539" lon="-122.2689417" />
+  <node id="12803986376" lat="37.8692522" lon="-122.2689543" />
+  <node id="12803988822" lat="37.8682622" lon="-122.2703750" />
+  <node id="12803988823" lat="37.8680758" lon="-122.2703543" />
+  <node id="12803988824" lat="37.8681810" lon="-122.2702320" />
+  <node id="12803988931" lat="37.8689226" lon="-122.2716068" />
+  <node id="12803988936" lat="37.8688413" lon="-122.2722712" />
+  <node id="12865714332" lat="37.8694965" lon="-122.2672666" />
+  <node id="12918329933" lat="37.8682336" lon="-122.2698156" />
+  <node id="12918360040" lat="37.8706917" lon="-122.2720873" />
+  <node id="12918374583" lat="37.8722473" lon="-122.2719575" />
+  <node id="12941803473" lat="37.8719923" lon="-122.2699841" />
+  <node id="12947787398" lat="37.8709083" lon="-122.2677265" />
+  <node id="12990760410" lat="37.8709083" lon="-122.2703758" />
+  <node id="12990766745" lat="37.8718579" lon="-122.2703539" />
+  <node id="12990956713" lat="37.8707947" lon="-122.2712733" />
+  <node id="12996539635" lat="37.8701271" lon="-122.2694975" />
+  <node id="12996667177" lat="37.8713763" lon="-122.2706935" />
+  <node id="13019920240" lat="37.8725147" lon="-122.2707155" />
+  <node id="13625258563" lat="37.8709018" lon="-122.2682610" />
+  <node id="14462313806" lat="37.8686260" lon="-122.2669251" />
+  <way id="6336803">
+    <nd ref="57066394" />
+    <nd ref="2146034303" />
+    <nd ref="5103148227" />
+    <nd ref="1928228237" />
+    <nd ref="5483224247" />
+    <nd ref="1928228241" />
+    <nd ref="57066399" />
+    <nd ref="1928228250" />
+    <nd ref="3221146916" />
+    <nd ref="53050565" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="6371446">
+    <nd ref="53113774" />
+    <nd ref="5994837982" />
+    <nd ref="2298649726" />
+    <nd ref="5641539629" />
+    <nd ref="53113776" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Harold Way" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="6401778">
+    <nd ref="53096076" />
+    <nd ref="2086696681" />
+    <nd ref="5483224098" />
+    <nd ref="3793693384" />
+    <nd ref="14462313806" />
+    <nd ref="3064295837" />
+    <nd ref="5483224097" />
+    <nd ref="3793693385" />
+    <nd ref="3793693387" />
+    <nd ref="239669244" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Kittredge Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="22372600">
+    <nd ref="240448966" />
+    <nd ref="3221163205" />
+    <nd ref="12918374583" />
+    <nd ref="2252953560" />
+    <nd ref="4226423164" />
+    <nd ref="53116966" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Bonita Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="1" />
+  </way>
+  <way id="25738782">
+    <nd ref="53116966" />
+    <nd ref="4226423160" />
+    <nd ref="240448954" />
+    <nd ref="4978061225" />
+    <nd ref="2146034360" />
+    <nd ref="4226423163" />
+    <nd ref="240448956" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="University Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="26379240">
+    <nd ref="240448958" />
+    <nd ref="4226423170" />
+    <nd ref="9428645388" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="27767100">
+    <nd ref="53122849" />
+    <nd ref="2420456627" />
+    <nd ref="2420456633" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="34815522">
+    <nd ref="53050565" />
+    <nd ref="4240959882" />
+    <nd ref="2327839087" />
+    <nd ref="12156650570" />
+    <nd ref="12996539635" />
+    <nd ref="407681224" />
+    <nd ref="12156690145" />
+    <nd ref="3520889352" />
+    <nd ref="2069144153" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="34815523">
+    <nd ref="7440167741" />
+    <nd ref="53050570" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="193256685">
+    <nd ref="53050570" />
+    <nd ref="4240959885" />
+    <nd ref="9428645376" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="194859187">
+    <nd ref="10747551950" />
+    <nd ref="4622849763" />
+    <nd ref="2053883367" />
+    <nd ref="3221136660" />
+    <nd ref="2212505088" />
+    <nd ref="3221136653" />
+    <nd ref="2405841697" />
+    <nd ref="4188788141" />
+    <nd ref="239669186" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="195430727">
+    <nd ref="53096078" />
+    <nd ref="4240959880" />
+    <nd ref="407681294" />
+    <nd ref="2086696696" />
+    <nd ref="9428643305" />
+    <nd ref="260541178" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="3" />
+  </way>
+  <way id="195604807">
+    <nd ref="9921967768" />
+    <nd ref="4226423171" />
+    <nd ref="541005965" />
+    <nd ref="12941803473" />
+    <nd ref="4226423167" />
+    <nd ref="56856544" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="University Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="196599890">
+    <nd ref="2069144153" />
+    <nd ref="1957629533" />
+    <nd ref="53050568" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="196599906">
+    <nd ref="259581501" />
+    <nd ref="4240959871" />
+    <nd ref="6561896535" />
+    <nd ref="407681244" />
+    <nd ref="407681246" />
+    <nd ref="4240959861" />
+    <nd ref="259581500" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="196739902">
+    <nd ref="53096121" />
+    <nd ref="4240962996" />
+    <nd ref="2086667414" />
+    <nd ref="2070375744" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="196739908">
+    <nd ref="2070375744" />
+    <nd ref="411666787" />
+    <nd ref="5483224103" />
+    <nd ref="1996736233" />
+    <nd ref="53076888" />
+    <nd ref="3189861633" />
+    <nd ref="6387500357" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="196739942">
+    <nd ref="53050565" />
+    <nd ref="4240959881" />
+    <nd ref="1419619809" />
+    <nd ref="1419619802" />
+    <nd ref="2420456640" />
+    <nd ref="53122849" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="196739959">
+    <nd ref="53096121" />
+    <nd ref="4168207053" />
+    <nd ref="9428645387" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="202447070">
+    <nd ref="6410508153" />
+    <nd ref="4240962992" />
+    <nd ref="53096121" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="219170373">
+    <nd ref="9428645387" />
+    <nd ref="9922028377" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="233700520">
+    <nd ref="240448956" />
+    <nd ref="4226423161" />
+    <nd ref="231010139" />
+    <nd ref="12996667177" />
+    <nd ref="2146034347" />
+    <nd ref="4240962989" />
+    <nd ref="53121257" />
+    <nd ref="4240959886" />
+    <nd ref="307508301" />
+    <nd ref="2146034319" />
+    <nd ref="307508314" />
+    <nd ref="2420456645" />
+    <nd ref="53050565" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="1" />
+    <tag k="lanes:forward" v="1" />
+  </way>
+  <way id="288515137">
+    <nd ref="9428645379" />
+    <nd ref="279995676" />
+    <nd ref="230987450" />
+    <nd ref="1027296388" />
+    <nd ref="2398630635" />
+    <nd ref="53050568" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="288515145">
+    <nd ref="53096121" />
+    <nd ref="4240962994" />
+    <nd ref="4240962993" />
+    <nd ref="53096083" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="296976966">
+    <nd ref="1928228049" />
+    <nd ref="2420456632" />
+    <nd ref="53122849" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="296976970">
+    <nd ref="2420456628" />
+    <nd ref="1928228004" />
+    <nd ref="1928227995" />
+    <nd ref="12803988931" />
+    <nd ref="1928227987" />
+    <nd ref="1928227983" />
+    <nd ref="12803988936" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="311474500">
+    <nd ref="53122849" />
+    <nd ref="2420456639" />
+    <nd ref="2420456628" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="415876804">
+    <nd ref="56856544" />
+    <nd ref="240448956" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="415876810">
+    <nd ref="259581502" />
+    <nd ref="4240959878" />
+    <nd ref="407681234" />
+    <nd ref="4168189943" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="415876816">
+    <nd ref="4168189946" />
+    <nd ref="6410508152" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="3" />
+  </way>
+  <way id="415876820">
+    <nd ref="4168189943" />
+    <nd ref="407681235" />
+    <nd ref="4240959873" />
+    <nd ref="259581501" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="3" />
+  </way>
+  <way id="415876825">
+    <nd ref="53050568" />
+    <nd ref="260541181" />
+    <nd ref="260541180" />
+    <nd ref="53096079" />
+    <nd ref="4168189946" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="415876827">
+    <nd ref="4168189952" />
+    <nd ref="53116966" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="University Avenue" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="5" />
+    <tag k="lanes:forward" v="3" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="415878139">
+    <nd ref="4168207049" />
+    <nd ref="6561896534" />
+    <nd ref="4240959872" />
+    <nd ref="53096076" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="3" />
+  </way>
+  <way id="415878150">
+    <nd ref="53096076" />
+    <nd ref="4240959874" />
+    <nd ref="407681226" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="415878165">
+    <nd ref="407681229" />
+    <nd ref="275806439" />
+    <nd ref="4240959879" />
+    <nd ref="53096078" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="3" />
+  </way>
+  <way id="415878172">
+    <nd ref="53096073" />
+    <nd ref="4240959862" />
+    <nd ref="407681250" />
+    <nd ref="407681248" />
+    <nd ref="4168207049" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="435607778">
+    <nd ref="9922028372" />
+    <nd ref="9921967749" />
+    <nd ref="3520889353" />
+    <nd ref="6091666698" />
+    <nd ref="9922028370" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="520143472">
+    <nd ref="239669201" />
+    <nd ref="3515605749" />
+    <nd ref="275806309" />
+    <nd ref="2291835223" />
+    <nd ref="12865714332" />
+    <nd ref="6362136503" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="541061220">
+    <nd ref="53122850" />
+    <nd ref="4240959868" />
+    <nd ref="12803988824" />
+    <nd ref="5483224223" />
+    <nd ref="5483224120" />
+    <nd ref="12918329933" />
+    <nd ref="1928227977" />
+    <nd ref="5641539627" />
+    <nd ref="53113776" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Kittredge Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="541061780">
+    <nd ref="4240959869" />
+    <nd ref="53122850" />
+    <nd ref="4240959866" />
+    <nd ref="12803988823" />
+    <nd ref="2420456634" />
+    <nd ref="53122851" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="574399185">
+    <nd ref="53113774" />
+    <nd ref="5994837984" />
+    <nd ref="1928228049" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="617930717">
+    <nd ref="259581502" />
+    <nd ref="1957629532" />
+    <nd ref="12803986372" />
+    <nd ref="12803986376" />
+    <nd ref="12156690148" />
+    <nd ref="5994837983" />
+    <nd ref="53113774" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="672264862">
+    <nd ref="318886314" />
+    <nd ref="407681229" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="3" />
+  </way>
+  <way id="672264863">
+    <nd ref="407681226" />
+    <nd ref="318886314" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="679424764">
+    <nd ref="53096078" />
+    <nd ref="259581502" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="698796635">
+    <nd ref="2124160133" />
+    <nd ref="12947787398" />
+    <nd ref="6410508153" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="699771743">
+    <nd ref="6410508154" />
+    <nd ref="318886307" />
+    <nd ref="259581502" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+  </way>
+  <way id="756453994">
+    <nd ref="260541178" />
+    <nd ref="7065572195" />
+    <nd ref="7065572196" />
+    <nd ref="7065572197" />
+    <nd ref="53050568" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="757241413">
+    <nd ref="53096083" />
+    <nd ref="4240962990" />
+    <nd ref="9428645380" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="757241414">
+    <nd ref="7071604253" />
+    <nd ref="9428643306" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="771466843">
+    <nd ref="56856544" />
+    <nd ref="4226423166" />
+    <nd ref="354052325" />
+    <nd ref="240448951" />
+    <nd ref="4226423162" />
+    <nd ref="53116966" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="University Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="771466844">
+    <nd ref="240448956" />
+    <nd ref="4226423165" />
+    <nd ref="12990766745" />
+    <nd ref="4226423168" />
+    <nd ref="541005976" />
+    <nd ref="2957619156" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="University Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="910274626">
+    <nd ref="6362136503" />
+    <nd ref="2086696540" />
+    <nd ref="53096078" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Allston Way" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="910274628">
+    <nd ref="53113776" />
+    <nd ref="5641539631" />
+    <nd ref="2086667404" />
+    <nd ref="259581501" />
+    <nd ref="53096076" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Kittredge Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="1022312147">
+    <nd ref="9428645376" />
+    <nd ref="2124160133" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1022312148">
+    <nd ref="9924159947" />
+    <nd ref="4240959884" />
+    <nd ref="53050570" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1022312149">
+    <nd ref="6410508152" />
+    <nd ref="6410508154" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+  </way>
+  <way id="1022312150">
+    <nd ref="9428645388" />
+    <nd ref="9428645386" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="1022312151">
+    <nd ref="7071604250" />
+    <nd ref="9428645379" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="1022312152">
+    <nd ref="9428645380" />
+    <nd ref="13625258563" />
+    <nd ref="7071604250" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="1022312153">
+    <nd ref="9428645386" />
+    <nd ref="4240962995" />
+    <nd ref="53096083" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Shattuck Avenue" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="4" />
+    <tag k="lanes:forward" v="2" />
+    <tag k="lanes:backward" v="2" />
+  </way>
+  <way id="1070918033">
+    <nd ref="5483224245" />
+    <nd ref="4070600859" />
+    <nd ref="12918360040" />
+    <nd ref="2146034332" />
+    <nd ref="4978061221" />
+    <nd ref="3516414499" />
+    <nd ref="4978061222" />
+    <nd ref="12990956713" />
+    <nd ref="4240959887" />
+    <nd ref="53121257" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="maxspeed" v="25 mph" />
+  </way>
+  <way id="1082645275">
+    <nd ref="9922028371" />
+    <nd ref="12990760410" />
+    <nd ref="4240959888" />
+    <nd ref="53121257" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1082645276">
+    <nd ref="9922028370" />
+    <nd ref="12156650572" />
+    <nd ref="9922028371" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1082645277">
+    <nd ref="9922028373" />
+    <nd ref="9922028372" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1082645278">
+    <nd ref="53096083" />
+    <nd ref="4240962991" />
+    <nd ref="9922028373" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Addison Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1082645280">
+    <nd ref="2283661423" />
+    <nd ref="4168207054" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1082645281">
+    <nd ref="9922028377" />
+    <nd ref="2283661423" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1082864313">
+    <nd ref="260541178" />
+    <nd ref="7071604253" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1084607729">
+    <nd ref="9428643306" />
+    <nd ref="9924159947" />
+    <tag k="highway" v="secondary" />
+    <tag k="name" v="Kala Bagai Way" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1155686444">
+    <nd ref="53050568" />
+    <nd ref="7440167741" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1155686445">
+    <nd ref="53050570" />
+    <nd ref="2086696661" />
+    <nd ref="10747551950" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Center Street" />
+    <tag k="oneway" v="no" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1175544426">
+    <nd ref="2420456633" />
+    <nd ref="9921760697" />
+    <nd ref="12803988822" />
+    <nd ref="4240959869" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="2" />
+  </way>
+  <way id="1258526458">
+    <nd ref="56856544" />
+    <nd ref="1944545590" />
+    <nd ref="1944545592" />
+    <nd ref="4226423169" />
+    <nd ref="231012074" />
+    <nd ref="317113720" />
+    <nd ref="13019920240" />
+    <nd ref="317113719" />
+    <nd ref="4240963005" />
+    <nd ref="53042661" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Milvia Street" />
+    <tag k="oneway" v="yes" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="lanes" v="1" />
+  </way>
+</osm>

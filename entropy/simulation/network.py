@@ -1,4 +1,5 @@
 """Generate a deterministic grid with one protected approach at a time."""
+from hashlib import sha256
 import os
 from pathlib import Path
 from shutil import which
@@ -33,22 +34,35 @@ def generate(cfg: dict, path: Path) -> sumolib.net.Net:
     cmd = [binary("netgenerate"), "--grid", "--tls.guess", "--no-turnarounds"]
     for key, value in options.items():
         cmd.extend(["--" + key, str(value)])
+    osm = cfg.get("osm")
+    if osm:
+        source = Path(osm["file"])
+        if sha256(source.read_bytes()).hexdigest() != osm["sha256"]:
+            raise ValueError("OSM source checksum mismatch")
+        cmd = [binary("netconvert"), "--osm-files", str(source),
+               "--keep-edges.by-vclass", "passenger", "--geometry.remove",
+               "--junctions.join", "--junctions.join-dist", "18", "--no-turnarounds",
+               "--tls.layout", "incoming", "--tls.yellow.time", str(s["yellow_s"]),
+               "--tls.allred.time", str(s["all_red_s"]), "--tls.green.time", str(s["green_s"]),
+               "--output-file", str(path)]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
     # Strip the generated timestamp and local file paths.
     raw = path.read_bytes()
     path.write_bytes(raw[raw.index(b"<net "):])
     net = sumolib.net.readNet(str(path))
     programs = ET.parse(path).findall("tlLogic")
-    count = g["columns"] * g["rows"]
+    count = len(net.getTrafficLights()) if osm else g["columns"] * g["rows"]
+    if not count or (osm and any(e.getSpeed() > 3.5*s["yellow_s"] for e in net.getEdges())):
+        raise ValueError("Expected signalized roads with adequate yellow time")
     if len(net.getTrafficLights()) != count or len(programs) != count:
         raise ValueError(f"Expected {count} signalized junctions")
     for logic in programs:
         phases = logic.findall("phase")
-        if len(phases) != 12:
-            raise ValueError("Expected four green/yellow/clearance sequences")
+        if not phases or len(phases) % 3 or (not osm and len(phases) != 12):
+            raise ValueError("Expected complete green/yellow/clearance sequences")
         links = net.getTLS(logic.get("id")).getConnections()
         served = set()
-        for i in range(0, 12, 3):
+        for i in range(0, len(phases), 3):
             green, yellow, red = phases[i:i+3]
             state = green.get("state")
             approaches = {lane.getEdge().getID() for lane, _, idx in links if state[idx] == "G"}
@@ -59,6 +73,6 @@ def generate(cfg: dict, path: Path) -> sumolib.net.Net:
                     != [s["green_s"], s["yellow_s"], s["all_red_s"]]):
                 raise ValueError(f"Invalid phases at {logic.get('id')}")
             served.update(approaches)
-        if len(served) != 4:
+        if served != {lane.getEdge().getID() for lane, _, _ in links} or (not osm and len(served) != 4):
             raise ValueError("Each incoming road must receive green")
     return net

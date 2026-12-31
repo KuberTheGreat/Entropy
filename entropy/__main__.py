@@ -80,6 +80,8 @@ def main() -> None:
         else:
             g = cfg["grid"]
             folder = Path("scenarios") / f"grid_{g['rows']}x{g['columns']}"
+            if "osm" in cfg:
+                folder = Path(cfg["output_dir"])/"osm"/cfg["osm"]["sha256"][:12]
             net = network.generate(cfg, folder / "grid.net.xml")
             for scenario in cfg["vehicles_per_hour"]:
                 path = folder / f"{scenario}_{cfg['seed']}.rou.xml"

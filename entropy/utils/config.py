@@ -37,6 +37,8 @@ def load(path: Path, seed: int | None = None) -> dict:
             if type(obj) not in types or not lo <= obj <= hi or not isfinite(obj):
                 raise ValueError(f"{name} must be {types} in [{lo}, {hi}]")
 
+    if isinstance(cfg, dict) and "osm" in cfg:
+        schema["osm"] = {"file": str, "sha256": str}
     validate(cfg, schema, "config")
     if cfg["adaptive"]["min_green_s"] > cfg["adaptive"]["max_green_s"]:
         raise ValueError("min_green_s must not exceed max_green_s")

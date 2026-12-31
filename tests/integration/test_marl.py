@@ -72,3 +72,43 @@ def test_training_benchmark_and_checkpoint(tmp_path):
         assert (original/name).read_bytes() == (copy/name).read_bytes()
     actions = json.loads((copy/"actions.json").read_text())
     assert len(actions) == 20 and all(len(rules) == 9 for _, rules in actions)
+
+
+def test_message_loss_recovery_and_replay(tmp_path):
+    from entropy.experiment import prepare_episode
+    from entropy.simulation.chaos import Chaos
+
+    cfg = dict(load(Path("configs/smoke.yaml")), output_dir=str(tmp_path))
+    model = tmp_path/"marl.npz"
+    np.savez(model, format=2, seeds=[800],
+             **{f"w{i}": w for i, w in enumerate(Learner(9, True).weights)})
+    ep = prepare_episode(cfg, "normal", policy="marl", model=model)
+    chaos = ep.env.chaos = Chaos({}, cfg)
+    with ep.env as env:
+        team = env.controller
+        with pytest.raises(ValueError):
+            chaos.validate(dict(kind="loss", percent=True, duration_s=30))
+        while not env.done:
+            now = env.time
+            if now in (3, 36):
+                chaos.pending.append(dict(kind="loss", percent=100 if now == 3 else 50, duration_s=30))
+            if now == 39:
+                chaos.pending.append(dict(kind="clear"))
+            ep.step()
+            if now % 3:
+                continue
+            missing = sum(len(d["missing"]) for d in team.details.values())
+            if 3 <= now < 33:
+                assert missing == 24 and set(team.rules.values()) == {0}
+            elif now == 36:
+                assert 0 < missing < 24
+            else:
+                assert missing == 0
+            for key, d in team.details.items():
+                assert d["fallback"] == (not d["received"])
+                assert d["proposed"] == np.argmax(d["scores"])
+                assert team.rules[key] == (0 if d["fallback"] else d["proposed"])
+        ep.export()
+    copy = run(cfg, "normal", policy="marl", source=env.folder)
+    for name in ("actions.json", "summary.json", "events.json"):
+        assert (env.folder/name).read_bytes() == (copy/name).read_bytes()

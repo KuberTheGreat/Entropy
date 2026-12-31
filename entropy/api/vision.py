@@ -107,6 +107,9 @@ def install(app: web.Application, service: "Service") -> None:
                             raise ValueError("Expected an event, step or stop")
                         for session in pair:
                             session.episode.env.chaos.validate(command["event"])
+                        if command["event"]["kind"] == "loss" and not any(
+                                session.episode.env.controller.name == "marl" for session in pair):
+                            raise ValueError("Select cooperative MARL to simulate message loss")
                     except ValueError as exc:
                         await ws.send_json(dict(type="rejected", error=str(exc)))
                         continue

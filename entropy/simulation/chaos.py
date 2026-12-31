@@ -36,6 +36,7 @@ class Chaos:
         self.catalog = catalog
         self.cfg = cfg
         self.events = []
+        self.fault = None
         self.road = self.surge = self.mission = None
         self.saved = {}
         self.pending = []
@@ -50,6 +51,14 @@ class Chaos:
         if len(self.events) >= 64 and kind != "clear":
             raise ValueError("Event limit reached")
         if kind == "clear" and set(request) == {"kind"}:
+            return
+        if kind == "loss":
+            if (set(request) != {"kind", "percent", "duration_s"}
+                    or type(request["percent"]) is not int or request["percent"] not in (50, 100)
+                    or type(request["duration_s"]) is not int or request["duration_s"] not in (30, 60, 120)):
+                raise ValueError("Choose 50 or 100 percent loss and a supported duration")
+            if self.fault:
+                raise ValueError("Clear the active outage first")
             return
         if kind not in ("incident", "closure", "surge", "ambulance"):
             raise ValueError("Unknown intervention")
@@ -98,7 +107,11 @@ class Chaos:
         self.validate(request)
         self.events.append(dict(time_s=now, **request))
         kind = request["kind"]
+        if kind == "loss":
+            self.fault = dict(**request, until_s=now+request["duration_s"])
+            return
         if kind == "clear":
+            self.fault = None
             self._restore(c)
             self.surge = None
             return
@@ -163,6 +176,8 @@ class Chaos:
 
     def after(self, c, obs: dict) -> dict:
         now = obs["time"]
+        if self.fault and now >= self.fault["until_s"]:
+            self.fault = None
         if self.road and now >= self.road["until_s"]:
             self._restore(c)
         if self.surge and now >= self.surge["until_s"]:
@@ -185,7 +200,7 @@ class Chaos:
         return self.snapshot()
 
     def snapshot(self) -> dict:
-        return dict(road=self.road, surge=dict(self.surge) if self.surge else None,
+        return dict(fault=self.fault, road=self.road, surge=dict(self.surge) if self.surge else None,
                     ambulance=dict(self.mission) if self.mission else None,
                     requested=self.requested, rerouted=self.rerouted, injected=self.injected)
 

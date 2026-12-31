@@ -43,6 +43,16 @@ class Episode:
                 self.env.chaos.pending.append(item)
         controller = self.env.controller
         if isinstance(controller, DQN) and len(self.metrics.rows) % round(INTERVAL/controller.dt) == 0:
+            if isinstance(controller, Cooperative):
+                chaos = self.env.chaos
+                loss = chaos.fault["percent"] if chaos and chaos.fault else 0
+                # Network events take effect at this decision, before TraCI interventions.
+                for request in chaos.pending if chaos else ():
+                    if request["kind"] == "loss":
+                        loss = request["percent"]
+                    elif request["kind"] == "clear":
+                        loss = 0
+                controller.deliver(self.env.time, self.env.cfg["seed"], loss)
             if self.obs is not None:
                 controller.observe(self.obs)
             controller.decide(self.env.time)

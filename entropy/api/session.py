@@ -111,6 +111,8 @@ class Session:
             if isinstance(policy, DQN):
                 when, rules = policy.actions[-1]
                 decision = dict(time_s=when, rules=rules)
+                if policy.name == "marl":
+                    decision["agents"] = policy.details
             self.meta["planned"] = self.episode.metrics.planned
             self.frame = dict(**obs, metrics=self.episode.metrics.rows[-1], decision=decision)
             if obs["time"] >= self.meta["duration_s"]:

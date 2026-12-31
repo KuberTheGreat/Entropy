@@ -12,6 +12,7 @@ from aiohttp import web, WSMsgType
 if TYPE_CHECKING:
     from . import Service
 
+from entropy.utils.config import load
 from entropy.simulation.network import generate
 from entropy.simulation.chaos import Chaos
 from .session import FINAL, Session, geometry_for, open_episode
@@ -22,7 +23,7 @@ ASSETS = Path(__file__).resolve().parent.parent/"vision"
 def preview(cfg: dict) -> dict:
     """Generate the configured road geometry without starting any SUMO process."""
     with TemporaryDirectory() as temp:
-        return geometry_for(generate(cfg, Path(temp)/"preview.net.xml"))
+        return geometry_for(generate(cfg, Path(temp)/"preview.net.xml"), "osm" in cfg)
 
 
 T = TypeVar("T")
@@ -46,14 +47,26 @@ def install(app: web.Application, service: "Service") -> None:
         return web.FileResponse(ASSETS/name, headers={"Cache-Control": "no-cache",
             "Content-Security-Policy": "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; frame-ancestors 'none'"})
 
+    def preset(name: str) -> dict:
+        if name == "default":
+            return service.cfg
+        if name == "berkeley":
+            return dict(service.cfg, osm=load(Path("configs/berkeley.yaml"))["osm"])
+        raise ValueError("Unknown network preset")
+
     cache = {}
     preview_lock = asyncio.Lock()
 
     async def config(request: web.Request) -> web.Response:
+        name = request.query.get("network", "default")
+        try:
+            cfg = preset(name)
+        except ValueError as exc:
+            raise web.HTTPBadRequest(text=str(exc)) from exc
         async with preview_lock:
-            if not cache:
-                cache.update(await asyncio.to_thread(preview, service.cfg))
-        return web.json_response({"geometry": cache, **{k: service.cfg[k] for k in
+            if name not in cache:
+                cache[name] = await asyncio.to_thread(preview, cfg)
+        return web.json_response({"geometry": cache[name], **{k: service.cfg[k] for k in
                                   ("seed", "duration_s", "step_s", "vehicles_per_hour")}})
 
     async def compare(request: web.Request) -> web.WebSocketResponse:
@@ -63,6 +76,7 @@ def install(app: web.Application, service: "Service") -> None:
         pair = []
         try:
             spec = await ws.receive_json(timeout=15)
+            cfg = preset(spec.pop("network", "default")) if isinstance(spec, dict) else service.cfg
             if not isinstance(spec, dict) or set(spec) != {"controllers", "scenario", "seed"}:
                 raise ValueError("Supply controllers, scenario and seed")
             policies, scenario, seed = spec["controllers"], spec["scenario"], spec["seed"]
@@ -81,10 +95,10 @@ def install(app: web.Application, service: "Service") -> None:
                         raise ValueError("Two free simulation slots are required. Close another run first.")
                     source = None
                     for policy in policies:
-                        args = await asyncio.to_thread(open_episode, dict(service.cfg, seed=seed),
+                        args = await asyncio.to_thread(open_episode, dict(cfg, seed=seed),
                                                        scenario, policy, service.models.get(policy), source)
                         session = Session(*args, scenario, 1., service.exports)
-                        session.episode.env.chaos = Chaos(session.geometry["roads"], service.cfg)
+                        session.episode.env.chaos = Chaos(session.geometry["roads"], cfg)
                         pair.append(session)
                         service.register(session)
                         service.paired.add(session.id)

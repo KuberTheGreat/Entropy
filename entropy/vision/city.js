@@ -10,6 +10,7 @@ export function createCity(canvases, inspect) {
   const cam = { zoom: 1, x: 0, y: 0, plan: false };
   const colors = ["#ff854c", "#46ebf5"];
   let animation, preview;
+  let carScale = 1;
 
   function project(x, y, h = 0) {
     const a = x - cx,
@@ -19,13 +20,14 @@ export function createCity(canvases, inspect) {
 
   function network(data) {
     net = data;
-    const points = Object.values(net.junctions);
+    const points = net.osm ? net.paths.flat() : Object.values(net.junctions);
     const xs = flat(points.map((p) => p[0])),
       ys = flat(points.map((p) => p[1]));
     cx = (xs[0] + xs.at(-1)) / 2;
     cy = (ys[0] + ys.at(-1)) / 2;
     dx = xs[1] - xs[0];
     dy = ys[1] - ys[0];
+    if (net.osm) dx = dy = 50;
     const projected = points.map((p) => project(...p));
     bounds = [0, 1].map((i) => 2 * Math.max(...projected.map((p) => Math.abs(p[i]))));
     redraw();
@@ -88,138 +90,178 @@ export function createCity(canvases, inspect) {
     const xs = flat(Object.values(net.junctions).map((p) => p[0]));
     const ys = flat(Object.values(net.junctions).map((p) => p[1]));
     const lots = [];
-    const road = Math.min(36, dx * 0.27, dy * 0.27);
-    for (let i = -1; i < xs.length; i++)
-      for (let j = -1; j < ys.length; j++) {
-        const x = xs[0] + dx * i + road * 0.58,
-          y = ys[0] + dy * j + road * 0.58;
-        const w = dx - road * 1.16,
-          d = dy - road * 1.16;
-        poly(rect(x - 3, y - 3, w + 6, d + 6), "#2c3a4b", "#46576d");
-        poly(rect(x, y, w, d), "#172334", "#53657a");
-        const cols = 4;
-        for (let u = 0; u < cols; u++)
-          for (let v = 0; v < cols; v++) {
-            const a = x + (u * w) / cols,
-              b = y + (v * d) / cols;
-            const sw = w / cols,
-              sd = d / cols;
-            const park = rand() < 0.22;
-            poly(rect(a + 1, b + 1, sw - 2, sd - 2), park ? "#163234" : "#233144", "#344255");
-            const height = (rand() ** 2 * 47 + 7) * Math.min(1, sw / 37);
-            const edge = u === cols - 1 || v === 0;
-            lots.push({ a, b, sw, sd, h: edge ? Math.min(height, 21) : height, park });
-          }
+    const road = net.osm ? 18 : Math.min(36, dx * 0.27, dy * 0.27);
+    if (net.osm) {
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      const drawPath = (line, width, tint) => {
+        c.beginPath();
+        for (const pt of line) c.lineTo(...project(...pt));
+        c.lineWidth = width;
+        c.strokeStyle = tint;
+        c.stroke();
+      };
+      for (let n = -900; n <= 900; n += 50) {
+        drawPath(
+          [
+            [cx + n, cy - 900],
+            [cx + n, cy + 900],
+          ],
+          0.65,
+          "#1a2637",
+        );
+        drawPath(
+          [
+            [cx - 900, cy + n],
+            [cx + 900, cy + n],
+          ],
+          0.65,
+          "#1a2637",
+        );
       }
-    // Group reciprocal lanes along their true center lines to widen the display.
-    const roads = new Map();
-    for (const line of Object.values(net.lanes)) {
-      const [x, y] = line[0],
-        [u, v] = line.at(-1),
-        hor = Math.abs(x - u) > Math.abs(y - v);
-      const nearest = (vals, n) => vals.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
-      const main = hor ? nearest(ys, y) : nearest(xs, x);
-      const low = hor ? Math.min(x, u) : Math.min(y, v),
-        high = hor ? Math.max(x, u) : Math.max(y, v);
-      const span = hor ? dx : dy;
-      const mid = Math.round(((low + high) / 2 - (hor ? xs[0] : ys[0])) / span - 0.5);
-      const from = (hor ? xs[0] : ys[0]) + mid * span;
-      roads.set(
-        [hor, main, mid].join(),
-        hor ? [from, main, from + span, main] : [main, from, main, from + span],
-      );
-    }
-    c.save();
-    if (cam.plan) c.transform(1, 0, 0, -1, -cx, cy);
-    else c.transform(0.7071, 0.43, 0.7071, -0.43, -0.7071 * (cx + cy), -0.43 * (cx - cy));
-    function strip(coords, col, size) {
-      c.beginPath();
-      c.moveTo(...coords.slice(0, 2));
-      c.lineTo(...coords.slice(2));
-      c.strokeStyle = col;
-      c.lineWidth = size;
-      c.stroke();
-    }
-    c.lineCap = "square";
-    for (const [w, tint] of [
-      [road + 4, "#526378"],
-      [road + 1, "#8798ac"],
-      [road, "#202b3b"],
-      [road - 5, "#111b28"],
-    ]) {
-      for (const path of roads.values()) strip(path, tint, w);
-    }
-    c.lineCap = "butt";
-    for (const [x, y, u, v] of roads.values()) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(Math.atan2(v - y, u - x));
-      const len = Math.hypot(u - x, v - y);
-      const end = road * 0.81;
-      c.setLineDash([7, 6]);
-      strip([end, 0, len - end, 0], "#90a1af", 1.25);
+      for (const [w, tint] of [
+        [16, "#364b63"],
+        [13, "#26384d"],
+        [10, "#152435"],
+      ]) {
+        for (const line of net.paths) drawPath(line, w, tint);
+      }
+      c.setLineDash([5, 6]);
+      for (const line of Object.values(net.lanes)) drawPath(line, 1, "#8197b277");
       c.setLineDash([]);
-      for (const sign of [-1, 1]) {
-        const offset = sign * (road / 2 - 2);
-        strip([end, offset, len - end, offset], color + "66", 1);
-        const entry = sign === 1 ? len - road * 0.72 : road * 0.72;
-        for (let n = -4; n <= 4; n++)
-          strip([entry - 2, (n * road) / 11, entry + 2, (n * road) / 11], "#c2cedbb0", road / 21);
-        strip([entry - sign * 5, 0, entry - sign * 5, sign * road * 0.42], "#e5edf988", 1.6);
+    } else {
+      for (let i = -1; i < xs.length; i++)
+        for (let j = -1; j < ys.length; j++) {
+          const x = xs[0] + dx * i + road * 0.58,
+            y = ys[0] + dy * j + road * 0.58;
+          const w = dx - road * 1.16,
+            d = dy - road * 1.16;
+          poly(rect(x - 3, y - 3, w + 6, d + 6), "#2c3a4b", "#46576d");
+          poly(rect(x, y, w, d), "#172334", "#53657a");
+          const cols = 4;
+          for (let u = 0; u < cols; u++)
+            for (let v = 0; v < cols; v++) {
+              const a = x + (u * w) / cols,
+                b = y + (v * d) / cols;
+              const sw = w / cols,
+                sd = d / cols;
+              const park = rand() < 0.22;
+              poly(rect(a + 1, b + 1, sw - 2, sd - 2), park ? "#163234" : "#233144", "#344255");
+              const height = (rand() ** 2 * 47 + 7) * Math.min(1, sw / 37);
+              const edge = u === cols - 1 || v === 0;
+              lots.push({ a, b, sw, sd, h: edge ? Math.min(height, 21) : height, park });
+            }
+        }
+      // Group reciprocal lanes along their true center lines to widen the display.
+      const roads = new Map();
+      for (const line of Object.values(net.lanes)) {
+        const [x, y] = line[0],
+          [u, v] = line.at(-1),
+          hor = Math.abs(x - u) > Math.abs(y - v);
+        const nearest = (vals, n) => vals.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
+        const main = hor ? nearest(ys, y) : nearest(xs, x);
+        const low = hor ? Math.min(x, u) : Math.min(y, v),
+          high = hor ? Math.max(x, u) : Math.max(y, v);
+        const span = hor ? dx : dy;
+        const mid = Math.round(((low + high) / 2 - (hor ? xs[0] : ys[0])) / span - 0.5);
+        const from = (hor ? xs[0] : ys[0]) + mid * span;
+        roads.set(
+          [hor, main, mid].join(),
+          hor ? [from, main, from + span, main] : [main, from, main, from + span],
+        );
+      }
+      c.save();
+      if (cam.plan) c.transform(1, 0, 0, -1, -cx, cy);
+      else c.transform(0.7071, 0.43, 0.7071, -0.43, -0.7071 * (cx + cy), -0.43 * (cx - cy));
+      function strip(coords, col, size) {
+        c.beginPath();
+        c.moveTo(...coords.slice(0, 2));
+        c.lineTo(...coords.slice(2));
+        c.strokeStyle = col;
+        c.lineWidth = size;
+        c.stroke();
+      }
+      c.lineCap = "square";
+      for (const [w, tint] of [
+        [road + 4, "#526378"],
+        [road + 1, "#8798ac"],
+        [road, "#202b3b"],
+        [road - 5, "#111b28"],
+      ]) {
+        for (const path of roads.values()) strip(path, tint, w);
+      }
+      c.lineCap = "butt";
+      for (const [x, y, u, v] of roads.values()) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(Math.atan2(v - y, u - x));
+        const len = Math.hypot(u - x, v - y);
+        const end = road * 0.81;
+        c.setLineDash([7, 6]);
+        strip([end, 0, len - end, 0], "#90a1af", 1.25);
+        c.setLineDash([]);
+        for (const sign of [-1, 1]) {
+          const offset = sign * (road / 2 - 2);
+          strip([end, offset, len - end, offset], color + "66", 1);
+          const entry = sign === 1 ? len - road * 0.72 : road * 0.72;
+          for (let n = -4; n <= 4; n++)
+            strip([entry - 2, (n * road) / 11, entry + 2, (n * road) / 11], "#c2cedbb0", road / 21);
+          strip([entry - sign * 5, 0, entry - sign * 5, sign * road * 0.42], "#e5edf988", 1.6);
+        }
+        c.restore();
       }
       c.restore();
-    }
-    c.restore();
-    lots.sort((a, b) => a.a - a.b - b.a + b.b);
-    for (const { a, b, sw, sd, h, park } of lots) {
-      if (park) {
-        for (let i = 0; i < 8; i++) {
-          const [x, y] = project(a + (rand() * 0.7 + 0.15) * sw, b + (rand() * 0.7 + 0.15) * sd);
-          const r = (3 + rand() * 4) * Math.min(1, sw / 36);
-          for (const [f, k] of [
-            ["#101f28", 1],
-            ["#224448", 0.84],
-            ["#39605c", 0.58],
-          ]) {
-            c.beginPath();
-            c.arc(x, y + k * r, r * k, 0, tau);
-            c.fillStyle = f;
-            c.fill();
+      lots.sort((a, b) => a.a - a.b - b.a + b.b);
+      for (const { a, b, sw, sd, h, park } of lots) {
+        if (park) {
+          for (let i = 0; i < 8; i++) {
+            const [x, y] = project(a + (rand() * 0.7 + 0.15) * sw, b + (rand() * 0.7 + 0.15) * sd);
+            const r = (3 + rand() * 4) * Math.min(1, sw / 36);
+            for (const [f, k] of [
+              ["#101f28", 1],
+              ["#224448", 0.84],
+              ["#39605c", 0.58],
+            ]) {
+              c.beginPath();
+              c.arc(x, y + k * r, r * k, 0, tau);
+              c.fillStyle = f;
+              c.fill();
+            }
           }
+          continue;
         }
-        continue;
-      }
-      const x = a + sw * 0.13,
-        y = b + sd * 0.13,
-        w = sw * (0.54 + rand() * 0.29),
-        d = sd * (0.53 + rand() * 0.3);
-      const roofs = ["#3b4a60", "#42546b", "#324256", "#52637a", "#3c5066"];
-      block(x, y, w, d, h, roofs[Math.floor(rand() * roofs.length)], "#233348", "#172438");
-      if (rand() > 0.21)
-        block(x + w * 0.24, y + d * 0.22, w * 0.47, d * 0.42, h + 3, "#566981", "#354457", "#273547");
-      if (!cam.plan) {
-        for (let r = 4; r < h - 1; r += 5)
-          for (let f = 3; f < w - 2; f += 5) {
-            const fill = rand() < 0.19 ? (rand() < 0.48 ? "#ffd89cbb" : "#abdfffad") : "#122336";
-            poly(
-              [
-                project(x + f, y, r),
-                project(x + f + 2.6, y, r),
-                project(x + f + 2.6, y, r + 2),
-                project(x + f, y, r + 2),
-              ],
-              fill,
-            );
-            poly(
-              [
-                project(x + w, y + f, r),
-                project(x + w, y + f + 2, r),
-                project(x + w, y + f + 2, r + 2),
-                project(x + w, y + f, r + 2),
-              ],
-              rand() < 0.1 ? "#8fbde897" : "#253751",
-            );
-          }
+        const x = a + sw * 0.13,
+          y = b + sd * 0.13,
+          w = sw * (0.54 + rand() * 0.29),
+          d = sd * (0.53 + rand() * 0.3);
+        const roofs = ["#3b4a60", "#42546b", "#324256", "#52637a", "#3c5066"];
+        block(x, y, w, d, h, roofs[Math.floor(rand() * roofs.length)], "#233348", "#172438");
+        if (rand() > 0.21)
+          block(x + w * 0.24, y + d * 0.22, w * 0.47, d * 0.42, h + 3, "#566981", "#354457", "#273547");
+        if (!cam.plan) {
+          for (let r = 4; r < h - 1; r += 5)
+            for (let f = 3; f < w - 2; f += 5) {
+              const fill = rand() < 0.19 ? (rand() < 0.48 ? "#ffd89cbb" : "#abdfffad") : "#122336";
+              poly(
+                [
+                  project(x + f, y, r),
+                  project(x + f + 2.6, y, r),
+                  project(x + f + 2.6, y, r + 2),
+                  project(x + f, y, r + 2),
+                ],
+                fill,
+              );
+              poly(
+                [
+                  project(x + w, y + f, r),
+                  project(x + w, y + f + 2, r),
+                  project(x + w, y + f + 2, r + 2),
+                  project(x + w, y + f, r + 2),
+                ],
+                rand() < 0.1 ? "#8fbde897" : "#253751",
+              );
+            }
+        }
       }
     }
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -347,10 +389,12 @@ export function createCity(canvases, inspect) {
           const seen = new Set();
           net.controlled_lanes[id].forEach((lane, k) => {
             const [u, v] = net.lanes[lane].at(-1);
-            const angle = (Math.round(Math.atan2(v - p[1], u - p[0]) / (Math.PI / 2)) * Math.PI) / 2;
+            const angle = net.osm
+              ? Math.round(Math.atan2(v - p[1], u - p[0]) * 3) / 3
+              : (Math.round(Math.atan2(v - p[1], u - p[0]) / (Math.PI / 2)) * Math.PI) / 2;
             if (seen.has(angle)) return;
             seen.add(angle);
-            const offset = road * 0.62;
+            const offset = net.osm ? Math.max(9 / scale, Math.hypot(u - p[0], v - p[1])) : road * 0.62;
             const [a, b] = screen(p[0] + Math.cos(angle) * offset, p[1] + Math.sin(angle) * offset);
             c.fillStyle = light[frame.signals[id][k]] || "#ff5364";
             c.shadowColor = c.fillStyle;
@@ -389,13 +433,23 @@ export function createCity(canvases, inspect) {
         const a = (car.angle * Math.PI) / 180;
         const forward = Math.sin(a),
           north = Math.cos(a);
-        const offset = road * 0.18;
+        const offset = net.osm ? 1.8 : road * 0.18;
         const x = mix(before[0], car.position[0], t) + offset * north;
         const y = mix(before[1], car.position[1], t) - offset * forward;
         // SUMO positions the nose. Expand the approach to the painted stop bar,
         // easing back to native positions through the crossing and mid-block.
-        const pose = { id, car, forward, north, x, y, shift: 0, z: clamp(scale, 0.57, 2.4) };
+        const pose = {
+          id,
+          car,
+          forward,
+          north,
+          x,
+          y,
+          shift: 0,
+          z: clamp(scale, net.osm ? 0.73 : 0.88, 2.4) * carScale,
+        };
         poses.push(pose);
+        if (net.osm) continue;
         for (const { p, id: junction } of nodes) {
           const along = (p[0] - x) * forward + (p[1] - y) * north;
           const across = (p[0] - x) * north - (p[1] - y) * forward;
@@ -490,7 +544,7 @@ export function createCity(canvases, inspect) {
     paint(1);
   }
   function zoom(f) {
-    cam.zoom = clamp(cam.zoom * f, 0.6, 3.8);
+    cam.zoom = clamp(cam.zoom * f, 0.85, 5.5);
     redraw();
   }
   function reset() {
@@ -501,6 +555,12 @@ export function createCity(canvases, inspect) {
     const root = canvas.parentElement;
     root.querySelector(".plus").onclick = () => zoom(1.22);
     root.querySelector(".minus").onclick = () => zoom(1 / 1.22);
+    root.querySelector(".carScale").onclick = () => {
+      carScale = carScale === 2 ? 1 : carScale + 0.5;
+      for (const view of canvases)
+        view.parentElement.querySelector(".carScale span").textContent = carScale + "×";
+      paint(1);
+    };
     root.querySelector(".fit").onclick = reset;
     root.querySelector(".projection").onclick = () => {
       cam.plan = !cam.plan;
@@ -527,9 +587,8 @@ export function createCity(canvases, inspect) {
     canvas.onpointercancel = () => (drag = null);
     canvas.onpointerup = (e) => {
       if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 5) {
-        const node = layers?.[i]?.nodes.find(
-          (n) => Math.hypot(e.offsetX - n.xy[0], e.offsetY - n.xy[1]) < 21,
-        );
+        const dist = (n) => Math.hypot(e.offsetX - n.xy[0], e.offsetY - n.xy[1]);
+        const node = layers?.[i]?.nodes.filter((n) => dist(n) < 21).sort((a, b) => dist(a) - dist(b))[0];
         select(node?.id);
       }
       drag = null;

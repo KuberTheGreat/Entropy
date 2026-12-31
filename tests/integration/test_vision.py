@@ -100,3 +100,22 @@ def test_matched_interventions_and_nonfatal_rejection(tmp_path):
                 assert (tmp_path/left["run"]/"events.json").read_bytes() == (
                     tmp_path/right["run"]/"events.json").read_bytes()
     asyncio.run(check())
+
+
+def test_berkeley_pair(tmp_path):
+    async def check():
+        async with server(tmp_path) as client:
+            assert (await client.get(BASE+"/vision?network=invalid")).status == 400
+            info = await (await client.get(BASE+"/vision?network=berkeley")).json()
+            assert info["geometry"]["osm"]
+            assert len(info["geometry"]["junctions"]) == 8
+            async with client.ws_connect(BASE+"/compare") as ws:
+                await ws.send_json(dict(SPEC, network="berkeley"))
+                ready = await ws.receive_json(timeout=20)
+                assert ready["network"]["lanes"] == info["geometry"]["lanes"]
+                for _ in range(5):
+                    await ws.send_str("step")
+                    frame = await ws.receive_json(timeout=10)
+                    assert frame["type"] == "frame"
+                assert all(s["status"] == "completed" for s in frame["states"])
+    asyncio.run(check())

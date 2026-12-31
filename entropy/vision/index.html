@@ -30,6 +30,13 @@
         <h1>Controller comparison</h1>
         <div class="settings">
           <label class="field"
+            ><i data-icon="grid"></i
+            ><select id="preset" aria-label="Road network">
+              <option value="default">Research grid</option>
+              <option value="berkeley">Berkeley · OSM</option></select
+            ><i data-icon="down"></i
+          ></label>
+          <label class="field"
             ><i data-icon="cars"></i
             ><select id="scenario" aria-label="Traffic demand"></select
             ><i data-icon="down"></i
@@ -138,6 +145,9 @@
             <option value="50">50×</option></select
           ><i data-icon="down"></i
         ></label>
+        <button id="theater" title="Large maps (F)" aria-pressed="false">
+          <i data-icon="expand"></i><span>Large maps</span>
+        </button>
       </section>
       <footer><span id="phase" role="status">Loading network</span><span id="network"></span></footer>
     </main>
@@ -153,6 +163,14 @@
         </div>
         <div class="map">
           <canvas tabindex="0"></canvas>
+          <a
+            class="credit"
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener"
+            hidden
+            >© OpenStreetMap contributors</a
+          >
           <div class="rescue" hidden></div>
           <div class="tools">
             <button class="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
@@ -163,6 +181,13 @@
           </div>
           <button class="projection" title="Change view">
             <i data-icon="layers"></i><span>3D</span>
+          </button>
+          <button
+            class="carScale"
+            title="Change vehicle size on both maps"
+            aria-label="Change vehicle size on both maps"
+          >
+            <i data-icon="cars"></i><span>1×</span>
           </button>
           <div class="inspect" hidden></div>
         </div>
@@ -200,6 +225,11 @@
         Choose Cooperative MARL and select Message loss in Chaos mode. Click a junction to inspect the
         last decision. Q scores rank rules 0, 1 and 2. Amber rings indicate missing messages and red
         rings indicate local fallback. Clear disruptions restores communication at the next decision.
+      </p>
+      <p>
+        Choose Berkeley for OSM roads with simulated demand. Street disruptions and ambulance paths
+        require the research grid. Press F for large maps or expand one panel. Esc restores the
+        dashboard.
       </p>
     </dialog>
     <dialog id="timeline">

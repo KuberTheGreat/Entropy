@@ -67,6 +67,16 @@ const fmt = (n, d = 0) =>
 function clock(t) {
   return [Math.floor(t / 60), Math.floor(t % 60)].map((v) => String(v).padStart(2, "0")).join(":");
 }
+const preset = $("#preset");
+preset.value =
+  new URLSearchParams(location.search).get("network") === "berkeley" ? "berkeley" : "default";
+preset.onchange = () => (location.search = preset.value === "default" ? "" : "?network=berkeley");
+function theater(on) {
+  document.body.classList.toggle("theater", on);
+  $("#theater").setAttribute("aria-pressed", String(on));
+  $("#theater span").textContent = on ? "Exit large maps" : "Large maps";
+  $("#theater i").innerHTML = icon(on ? "shrink" : "expand");
+}
 const panels = ["A", "B"].map((letter) => {
   const el = $("#panel").content.firstElementChild.cloneNode(true);
   el.querySelector("strong").textContent = letter;
@@ -76,6 +86,7 @@ const panels = ["A", "B"].map((letter) => {
   expand.title = expand.ariaLabel = "Expand " + letter;
   expand.onclick = () => {
     const wide = $(".duo").classList.toggle("focus");
+    theater(wide);
     for (const p of panels) p.hidden = wide && p !== el;
     expand.title = expand.ariaLabel = (wide ? "Restore pair from " : "Expand ") + letter;
     expand.innerHTML = icon(wide ? "shrink" : "expand");
@@ -154,7 +165,7 @@ function updateDeck() {
   const unavailable = awaitingEvent || queued || !["idle", "paused", "running"].includes(mode);
   $("#apply").disabled = !!(
     unavailable ||
-    !road ||
+    (!road && !outage) ||
     (outage ? !available || a?.fault : rescue ? a?.ambulance : kind === "surge" ? a?.surge : a?.road)
   );
   $("#apply").textContent =
@@ -371,7 +382,7 @@ function phase(value) {
   $("#phase").textContent = status[value];
   $("#phase").classList.toggle("live", value === "running");
   const locked = !["idle", "offline"].includes(value);
-  [...selects, $("#scenario"), $("#seed")].forEach((el) => (el.disabled = locked));
+  [...selects, preset, $("#scenario"), $("#seed")].forEach((el) => (el.disabled = locked));
   $("#run").disabled = !["idle", "running", "paused", "done"].includes(value);
   $("#step").disabled = !["idle", "paused"].includes(value) || inflight;
   $("#reset").disabled = ["idle", "loading", "offline", "stopping"].includes(value);
@@ -398,7 +409,9 @@ function inspect() {
       : "Start to inspect live signals";
     box.innerHTML =
       '<button aria-label="Close inspector">' + icon("close") + "</button><b></b><span></span>";
-    box.querySelector("b").textContent = "Junction " + selected;
+    const short = (id) => (net.osm ? "S" + (Object.keys(net.junctions).sort().indexOf(id) + 1) : id);
+    box.querySelector("b").textContent = "Junction " + short(selected);
+    box.querySelector("b").title = selected;
     box.querySelector("span").textContent = text;
     if (action != null) {
       box.append(
@@ -427,8 +440,8 @@ function inspect() {
       line("Served " + d.active + " · halted " + d.halted + " · opposing queue " + d.opposing);
       line(
         "Received " +
-          (d.received.join(", ") || "none") +
-          (d.missing.length ? " · lost " + d.missing.join(", ") : ""),
+          (d.received.map(short).join(", ") || "none") +
+          (d.missing.length ? " · lost " + d.missing.map(short).join(", ") : ""),
       );
       if (!d.fallback)
         line(
@@ -527,6 +540,7 @@ function start(single = false, firstEvent = null) {
   socket.onopen = () =>
     socket.send(
       JSON.stringify({
+        network: preset.value,
         controllers: selects.map((el) => el.value),
         seed: Number($("#seed").value),
         scenario: $("#scenario").value,
@@ -606,6 +620,10 @@ function run() {
     if (!inflight) advance();
   }
 }
+$("#theater").onclick = () => {
+  if ($(".duo.focus")) $(".duo article:not([hidden]) .expand").click();
+  else theater(!document.body.classList.contains("theater"));
+};
 $("#run").onclick = run;
 $("#reset").onclick = reset;
 $("#step").onclick = () => (mode === "idle" ? start(true) : advance());
@@ -630,6 +648,12 @@ window.addEventListener("keydown", (e) => {
     e.altKey
   )
     return;
+  if (
+    !analytics &&
+    !e.repeat &&
+    (e.key.toLowerCase() === "f" || (e.key === "Escape" && document.body.classList.contains("theater")))
+  )
+    $("#theater").click();
   const button = { " ": "#run", ArrowRight: "#step", r: "#reset", R: "#reset" }[e.key];
   if (button && !e.repeat) {
     e.preventDefault();
@@ -708,6 +732,7 @@ $("#metric").value = "waiting_vehicle_s";
 $("#metric").onchange = chart;
 function view(stats) {
   analytics = stats;
+  $("#theater").hidden = stats;
   $("#simulation").hidden = stats;
   $("#analytics").hidden = !stats;
   $("#stats").setAttribute("aria-pressed", String(stats));
@@ -740,7 +765,9 @@ async function init() {
   try {
     const results = await Promise.all(
       ["health", "vision"].map(async (path) => {
-        const response = await fetch("/api/v1/" + path);
+        const response = await fetch(
+          "/api/v1/" + path + (path === "vision" ? "?network=" + preset.value : ""),
+        );
         if (!response.ok) throw Error("Service unavailable");
         return response.json();
       }),
@@ -748,6 +775,12 @@ async function init() {
     const health = results[0];
     config = results[1];
     net = config.geometry;
+    if (net.osm) {
+      if (preset.value === "default") preset.options[0].textContent = "Configured OSM";
+      for (const credit of all(".credit")) credit.hidden = false;
+      for (const button of effects) button.hidden = button.dataset.kind !== "loss";
+      effects.find((b) => b.dataset.kind === "loss").click();
+    }
     const edges = Object.entries(net.roads);
     for (const [edge, r] of edges) $("#edge").add(new Option(r.start + " → " + r.end, edge));
     if (net.roads.A1B1) $("#edge").value = "A1B1";

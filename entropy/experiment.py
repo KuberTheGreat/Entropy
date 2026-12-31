@@ -112,7 +112,7 @@ def prepare_episode(cfg: dict, scenario: str, gui: bool = False, *, policy: str 
     episode = Episode(Environment(cfg, folder, controller, gui, delay), metrics)
     if source and (source/"events.json").is_file():
         episode.schedule = json.loads((source/"events.json").read_text())
-        episode.env.chaos = Chaos(routes(sumolib.net.readNet(str(folder/"grid.net.xml"))), cfg)
+        episode.env.chaos = Chaos({} if "osm" in cfg else routes(sumolib.net.readNet(str(folder/"grid.net.xml"))), cfg)
     return episode
 
 

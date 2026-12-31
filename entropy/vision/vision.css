@@ -318,6 +318,7 @@ canvas {
 }
 .tools,
 .projection,
+.carScale,
 .inspect {
   position: absolute;
   background: #10161fee;
@@ -340,6 +341,7 @@ canvas {
 .tools button + button {
   border-top: 1px solid #303945;
 }
+.carScale,
 .projection {
   bottom: 15px;
   left: 15px;
@@ -348,6 +350,7 @@ canvas {
   padding: 0 10px;
   gap: 7px;
 }
+.carScale svg,
 .projection svg {
   width: 16px;
 }
@@ -759,6 +762,7 @@ kbd {
     bottom: 8px;
     right: 8px;
   }
+  .carScale,
   .projection {
     bottom: 8px;
     left: 8px;
@@ -1079,4 +1083,118 @@ input:disabled {
 .effects button[data-kind="loss"][aria-pressed="true"] {
   background: #342349;
   color: #e4c4ff;
+}
+.credit {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  color: #d3dfed;
+  background: #0b121cd9;
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 5px;
+}
+.settings {
+  flex-wrap: wrap;
+}
+#theater {
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+}
+#theater[aria-pressed="true"] {
+  color: var(--orange);
+}
+body.theater header,
+body.theater .setup,
+body.theater #deck,
+body.theater footer,
+body.theater .legend,
+body.theater .kpis,
+body.theater #activeEvents {
+  display: none;
+}
+body.theater main {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+body.theater #simulation {
+  flex: 1;
+  min-height: 0;
+}
+body.theater .duo {
+  height: 100%;
+  gap: 8px;
+  grid-template-rows: minmax(0, 1fr);
+}
+body.theater .duo article {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body.theater .heading {
+  height: 44px;
+}
+body.theater .duo .map {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+body.theater .playback {
+  padding: 8px 12px;
+}
+@media (min-width: 1100px) {
+  body:not(.theater) main.wrap {
+    width: min(96%, 1960px);
+  }
+  .setup {
+    margin: 14px 0;
+  }
+  .heading {
+    height: 48px;
+  }
+  .kpis {
+    padding: 10px 0;
+  }
+  .legend {
+    padding: 10px 3px;
+  }
+  .map {
+    height: clamp(300px, calc(100dvh - 350px), 1050px);
+  }
+}
+@media (max-width: 1050px) {
+  #theater span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  body.theater .duo:not(.focus) {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  body.theater .heading {
+    height: 34px;
+  }
+  #theater {
+    width: 32px;
+    padding: 0;
+  }
+  .playback {
+    gap: 5px;
+  }
+  .settings .field {
+    padding: 0 6px;
+  }
+  .credit {
+    font-size: 9px;
+  }
+}
+
+.carScale {
+  left: 94px;
+  font-variant-numeric: tabular-nums;
 }

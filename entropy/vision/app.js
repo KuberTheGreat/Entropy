@@ -3,6 +3,11 @@ import { createCity } from "./city.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const paths = {
+  bolt: "M14 2 4 14h7l-1 8 10-12h-7z",
+  alert: "M12 3 2 20h20zM12 9v4m0 3v.2",
+  ban: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M5 5l14 14",
+  surge: "M3 16l6-6 4 4 8-9m-6 0h6v6M3 21h18",
+  cross: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   chart: "M3 3v18h18M7 15l5-6 4 3 5-7",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3c-1 .6-1 1-1 2m0 3v.1",
@@ -95,6 +100,13 @@ let config,
   analytics = false;
 const city = createCity(all(".map canvas"), (id) => {
   selected = id;
+  if (id && !$("#deck").hidden) {
+    const outgoing = Object.keys(net.roads).find((k) => net.roads[k].start === id);
+    if (outgoing) {
+      $("#edge").value = outgoing;
+      target();
+    }
+  }
   inspect();
 });
 const speed = () => Number($("#speed").value);
@@ -114,8 +126,213 @@ const status = {
   stopping: "Closing sessions…",
   offline: "Offline",
 };
+// The server applies one queued command before the next matched interval.
+let kind = "ambulance",
+  queued,
+  awaitingEvent = false,
+  events = [];
+const labels = {
+  ambulance: "Ambulance",
+  surge: "Traffic surge",
+  incident: "Incident",
+  closure: "Closure",
+  clear: "Clear disruptions",
+};
+const effects = all("[data-kind]");
+function updateDeck() {
+  const rescue = kind === "ambulance";
+  const a = states?.[0].frame.chaos;
+  const road = net?.roads?.[$("#edge").value];
+  $("#priorityBox").hidden = !rescue;
+  $("#durationBox").hidden = rescue;
+  $("#apply").classList.toggle("dispatch", rescue);
+  const unavailable = awaitingEvent || queued || !["idle", "paused", "running"].includes(mode);
+  $("#apply").disabled = !!(
+    unavailable ||
+    !road ||
+    (rescue ? a?.ambulance : kind === "surge" ? a?.surge : a?.road)
+  );
+  $("#apply").textContent =
+    queued || awaitingEvent
+      ? "Applying…"
+      : rescue
+      ? a?.ambulance
+        ? "Dispatched"
+        : "Dispatch"
+      : "Apply to both";
+  $("#clear").disabled = !!(unavailable || !(a?.road || a?.surge));
+  $("#log").disabled = !events.length;
+  $("#log").textContent = "Event log (" + events.length + ")";
+  const hints = {
+    ambulance: "Dispatch once per run along the highlighted route. Priority respects clearance phases.",
+    incident: "Simulate an accident with a temporary 2 m/s speed limit on this directed road.",
+    closure: "Close this direction to passenger traffic and reroute affected trips.",
+    surge: "Add one car every 3 seconds along the highlighted route.",
+  };
+  $("#hint").textContent =
+    mode === "done" ? "Comparison finished. Reset to apply new events." : hints[kind];
+  const active = [];
+  for (const event of [a?.road, a?.surge]) {
+    if (!event) continue;
+    const r = net.roads[event.edge];
+    active.push(
+      labels[event.kind] +
+        " · " +
+        r.start +
+        " → " +
+        r.end +
+        " · " +
+        Math.ceil(event.until_s - states[0].time_s) +
+        " s left",
+    );
+  }
+  if (a?.injected || active.length)
+    active.push(
+      "Added " +
+        a.injected +
+        " per side · Rerouted A " +
+        a.rerouted +
+        " / B " +
+        states[1].frame.chaos.rerouted,
+    );
+  const bar = $("#activeEvents");
+  bar.hidden = !active.length;
+  bar.replaceChildren(
+    ...active.map((text) => {
+      const el = document.createElement("span");
+      el.textContent = text;
+      return el;
+    }),
+  );
+  panels.forEach((panel, i) => {
+    const box = panel.querySelector(".rescue"),
+      chaos = states?.[i].frame.chaos,
+      m = chaos?.ambulance;
+    box.hidden = !m;
+    if (!m) return;
+    const heading = document.createElement("b");
+    const elapsed = m.travel_s ?? states[i].time_s - (m.departure_s ?? m.dispatch_s);
+    heading.textContent =
+      (m.teleported
+        ? "Teleported"
+        : m.status === "arrived"
+        ? "Arrived"
+        : m.status === "queued"
+        ? "Awaiting entry"
+        : "En route") +
+      " · " +
+      fmt(elapsed, config.step_s < 1 ? 1 : 0) +
+      " s";
+    box.replaceChildren(
+      heading,
+      "Wait " +
+        fmt(m.waiting_s, config.step_s < 1 ? 1 : 0) +
+        " s · " +
+        (!m.priority
+          ? "Priority off"
+          : chaos.requested.length
+          ? "Request " + chaos.requested.join(" / ")
+          : "Priority on"),
+    );
+  });
+}
+function target() {
+  const road = net?.roads?.[$("#edge").value];
+  city.preview(!$("#deck").hidden && road ? { kind, edge: $("#edge").value } : null);
+  updateDeck();
+}
+$("#chaos").onclick = () => {
+  $("#deck").hidden = !$("#deck").hidden;
+  $("#chaos").setAttribute("aria-expanded", String(!$("#deck").hidden));
+  target();
+};
+effects.forEach(
+  (b) =>
+    (b.onclick = () => {
+      kind = b.dataset.kind;
+      for (const tab of effects) tab.setAttribute("aria-pressed", String(tab === b));
+      target();
+    }),
+);
+$("#edge").onchange = target;
+function intervene(request) {
+  error();
+  if (mode === "idle") {
+    if (!$("#seed").reportValidity()) return;
+    start(false, request);
+    return;
+  }
+  queued = request;
+  updateDeck();
+  if (!inflight) {
+    clearTimeout(timer);
+    advance();
+  }
+}
+$("#apply").onclick = () =>
+  intervene({
+    kind,
+    edge: $("#edge").value,
+    ...(kind === "ambulance"
+      ? { priority: $("#priority").checked }
+      : { duration_s: Number($("#duration").value) }),
+  });
+$("#clear").onclick = () => intervene({ kind: "clear" });
+$("#log").onclick = () => {
+  $("#timeline ol").replaceChildren(
+    ...events.map((e) => {
+      const li = document.createElement("li"),
+        when = document.createElement("time"),
+        r = net.roads[e.edge];
+      when.textContent = String(e.time_s) + " s";
+      li.append(
+        when,
+        labels[e.kind] +
+          (r
+            ? " · " +
+              r.start +
+              " → " +
+              r.end +
+              " · " +
+              (e.duration_s ? e.duration_s + " s" : e.priority ? "Priority on" : "Priority off")
+            : ""),
+      );
+      return li;
+    }),
+  );
+  $("#timeline").showModal();
+};
+$("#timeline .icon").onclick = () => $("#timeline").close();
+$("#saveLog").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob(
+      [
+        JSON.stringify(
+          {
+            events,
+            results: states.map((s) => ({
+              run: s.run,
+              controller: s.controller,
+              time_s: s.time_s,
+              ...s.frame.chaos,
+            })),
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    ),
+  );
+  link.download = "entropy-events.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+
 function phase(value) {
   mode = value;
+  updateDeck();
   $("#phase").textContent = status[value];
   $("#phase").classList.toggle("live", value === "running");
   const locked = !["idle", "offline"].includes(value);
@@ -180,12 +397,16 @@ function refresh() {
   });
   $("#export").disabled = !history.length;
   inspect();
+  updateDeck();
   if (analytics) chart();
 }
 function clear() {
   clearTimeout(timer);
   inflight = false;
   states = null;
+  queued = null;
+  awaitingEvent = false;
+  events = [];
   history = [];
   city.update(null);
   city.select(null);
@@ -205,14 +426,18 @@ function requestStep() {
   if (inflight || !ws || ws.readyState !== 1) return;
   inflight = true;
   $("#step").disabled = true;
-  ws.send("step");
+  if (queued) {
+    ws.send(JSON.stringify({ event: queued }));
+    queued = null;
+    awaitingEvent = true;
+  } else ws.send("step");
 }
 let sent;
 function advance() {
   sent = performance.now();
   requestStep();
 }
-function start(single = false) {
+function start(single = false, firstEvent = null) {
   if (!$("#seed").reportValidity() || !$("#seed").value) return;
   if (selects[0].value === selects[1].value) {
     error("Choose two different controllers.");
@@ -220,6 +445,7 @@ function start(single = false) {
   }
   clear();
   error();
+  queued = firstEvent;
   phase("starting");
   const socket = new WebSocket("ws://" + location.host + "/api/v1/compare");
   ws = socket;
@@ -234,6 +460,17 @@ function start(single = false) {
   socket.onmessage = (e) => {
     if (socket !== ws || mode === "stopping") return;
     const msg = JSON.parse(e.data);
+    if (msg.type === "rejected") {
+      inflight = false;
+      awaitingEvent = false;
+      phase("paused");
+      error(msg.error);
+      return;
+    }
+    if (msg.event) {
+      events.push(msg.event);
+      awaitingEvent = false;
+    }
     if (msg.error) {
       error(msg.error);
       return;
@@ -252,17 +489,27 @@ function start(single = false) {
     history.push(
       states.map(({ frame }, i) => ({
         ...frame.metrics,
+        event: msg.event?.kind || "",
+        event_edge: msg.event?.edge || "",
+        ambulance_s: frame.chaos?.ambulance?.travel_s ?? null,
+        ambulance_wait_s: frame.chaos?.ambulance?.waiting_s ?? null,
+        injected: frame.chaos?.injected ?? 0,
+        rerouted: frame.chaos?.rerouted ?? 0,
         arrivals: (prev?.[i].arrivals || 0) + frame.metrics.arrived,
         co2_kg: frame.metrics.co2_mg / 1e6,
       })),
     );
     inflight = false;
     const finished = states.every((s) => s.status === "completed");
-    if (finished) phase("done");
+    if (finished) {
+      queued = null;
+      phase("done");
+    }
     city.update(states, mode === "running" ? Math.min(period(), 450) : 0);
     refresh();
     $("#step").disabled = mode !== "paused";
-    if (mode === "running")
+    if (queued) advance();
+    else if (mode === "running")
       timer = setTimeout(advance, Math.max(0, period() - (performance.now() - sent)));
   };
   socket.onclose = () => {
@@ -300,7 +547,7 @@ $(".close").onclick = () => $("dialog").close();
 window.addEventListener("pagehide", () => ws?.close());
 window.addEventListener("keydown", (e) => {
   if (
-    $("dialog").open ||
+    $("dialog[open]") ||
     e.target.matches("input, select") ||
     (e.key === " " && e.target.matches("button")) ||
     e.metaKey ||
@@ -426,6 +673,10 @@ async function init() {
     const health = results[0];
     config = results[1];
     net = config.geometry;
+    const edges = Object.entries(net.roads);
+    for (const [edge, r] of edges) $("#edge").add(new Option(r.start + " → " + r.end, edge));
+    if (net.roads.A1B1) $("#edge").value = "A1B1";
+    $("#chaos").disabled = false;
     $("#health").classList.add("online");
     $("#health span").textContent = "SUMO online";
     $("#seed").value = config.seed;

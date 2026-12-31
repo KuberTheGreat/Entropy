@@ -38,9 +38,40 @@
             >Seed
             <input type="number" min="0" max="2147483647" value="42" id="seed" aria-label="Random seed"
           /></label>
+          <button id="chaos" aria-expanded="false" aria-controls="deck" disabled>
+            <i data-icon="bolt"></i>Chaos mode
+          </button>
           <button id="export" disabled><i data-icon="download"></i><span>Export</span></button>
         </div>
       </section>
+      <section id="deck" hidden aria-label="Chaos mode controls">
+        <div class="rack">
+          <div class="effects" role="group" aria-label="Intervention">
+            <button data-kind="incident"><i data-icon="alert"></i>Incident</button>
+            <button data-kind="closure"><i data-icon="ban"></i>Closure</button>
+            <button data-kind="surge"><i data-icon="surge"></i>Surge</button>
+            <button data-kind="ambulance" aria-pressed="true"><i data-icon="cross"></i>Ambulance</button>
+          </div>
+          <label class="field"
+            ><select id="edge" aria-label="Directed road"></select
+            ><i data-icon="down"></i
+          ></label>
+          <label id="durationBox" class="field" hidden
+            ><select id="duration" aria-label="Event duration">
+              <option value="30">30 s</option>
+              <option value="60" selected>60 s</option>
+              <option value="120">120 s</option></select
+            ><i data-icon="down"></i
+          ></label>
+          <label id="priorityBox"><input type="checkbox" id="priority" checked /> Green corridor</label>
+          <button id="apply">Dispatch</button>
+          <button id="clear" title="Lift the current road restriction and end the surge">
+            Clear disruptions
+          </button>
+        </div>
+        <div class="eventline"><span id="hint"></span><button id="log" disabled>Event log</button></div>
+      </section>
+      <div id="activeEvents" hidden></div>
       <p hidden role="alert" id="error"></p>
       <div id="simulation">
         <section class="duo" aria-label="Matched simulations"></section>
@@ -115,6 +146,7 @@
         </div>
         <div class="map">
           <canvas tabindex="0"></canvas>
+          <div class="rescue" hidden></div>
           <div class="tools">
             <button class="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
             <button class="minus" title="Zoom out" aria-label="Zoom out">
@@ -145,8 +177,24 @@
         Open Analytics for trends. Export saves both time series to CSV. Reset ends the pair and unlocks
         settings. Leaving the page also ends the pair.
       </p>
+      <p>
+        Chaos mode applies one event to both sides at the next step. When paused, applying an event
+        advances one step. Select a road from the menu or click a junction to target an outgoing road.
+        Incidents and closures affect one direction. Surges and ambulances follow the full highlighted
+        route.
+      </p>
+      <p>
+        Green rings indicate a priority request, not a guaranteed green. Clear disruptions lifts
+        restrictions and ends future surge injections. Reset to dispatch a new ambulance.
+      </p>
       <p>Unavailable controllers require trained checkpoints at server startup.</p>
       <div class="keys"><kbd>Space</kbd> Play / pause <kbd>→</kbd> Step <kbd>R</kbd> Reset</div>
+    </dialog>
+    <dialog id="timeline">
+      <button class="icon" aria-label="Close event log"><i data-icon="close"></i></button>
+      <h2>Event log</h2>
+      <ol></ol>
+      <button id="saveLog"><i data-icon="download"></i>Save event log</button>
     </dialog>
   </body>
 </html>

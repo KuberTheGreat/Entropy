@@ -9,7 +9,7 @@ export function createCity(canvases, inspect) {
   const flat = (n) => [...new Set(n)].sort((a, b) => a - b);
   const cam = { zoom: 1, x: 0, y: 0, plan: false };
   const colors = ["#ff854c", "#46ebf5"];
-  let animation;
+  let animation, preview;
 
   function project(x, y, h = 0) {
     const a = x - cx,
@@ -253,6 +253,79 @@ export function createCity(canvases, inspect) {
       c.drawImage(bg, 0, 0);
       c.scale(ratio, ratio);
       const frame = frames?.[i]?.frame;
+      const chaos = frame?.chaos;
+      const ambulance = chaos?.ambulance;
+      function markRoute(event, tint, preview = false) {
+        const route = net.roads[event.edge];
+        const full = ["surge", "ambulance"].includes(event.kind);
+        const points = full ? route.points : [net.junctions[route.start], net.junctions[route.end]];
+        const [x, y] = screen(...points[0]),
+          [u, v] = screen(...points.at(-1));
+        const len = Math.hypot(u - x, v - y);
+        c.save();
+        c.translate(x, y);
+        c.rotate(Math.atan2(v - y, u - x));
+        c.strokeStyle = tint;
+        c.fillStyle = tint;
+        c.globalAlpha = preview ? 0.55 : 1;
+        c.shadowColor = tint;
+        c.shadowBlur = 7 * ratio;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(len, 0);
+        c.lineWidth = Math.max(6, scale * 13);
+        c.globalAlpha *= 0.24;
+        c.stroke();
+        c.globalAlpha = preview ? 0.65 : 1;
+        c.lineWidth = 2;
+        if (preview || event.kind === "surge") c.setLineDash([6, 6]);
+        c.stroke();
+        c.setLineDash([]);
+        for (let j = 0; j < points.length - 1; j++) {
+          c.save();
+          c.translate((len * (j + 0.5)) / (points.length - 1), 0);
+          c.beginPath();
+          if (event.kind === "closure" && !preview) {
+            c.fillStyle = "#ff4b61";
+            c.arc(0, 0, 9, 0, tau);
+            c.fill();
+            c.fillStyle = "white";
+            c.fillRect(-5, -1.4, 10, 2.8);
+          } else {
+            c.moveTo(-4, -6);
+            c.lineTo(4, 0);
+            c.lineTo(-4, 6);
+            c.lineWidth = 3;
+            c.stroke();
+          }
+          c.restore();
+        }
+        c.restore();
+      }
+      if (
+        preview &&
+        !(preview.kind === "ambulance" && ambulance) &&
+        !(preview.kind === "surge" && chaos?.surge) &&
+        !((preview.kind === "incident" || preview.kind === "closure") && chaos?.road)
+      )
+        markRoute(preview, "#f4f6ff", true);
+      if (chaos?.surge) markRoute(chaos.surge, "#c489ff");
+      if (ambulance && ambulance.status !== "arrived")
+        markRoute(ambulance, ambulance.priority ? "#52f3ac" : "#b5c7da");
+      if (chaos?.road) markRoute(chaos.road, chaos.road.kind === "closure" ? "#ff5269" : "#ffc650");
+      for (const key of chaos?.requested || []) {
+        const [x, y] = screen(...net.junctions[key]);
+        c.save();
+        c.strokeStyle = "#65ffc1";
+        c.lineWidth = 2;
+        c.shadowColor = c.strokeStyle;
+        c.shadowBlur = 6 * ratio;
+        c.beginPath();
+        c.arc(x, y, Math.max(13, road * scale * 0.67), 0, tau);
+        c.stroke();
+        c.restore();
+      }
+
       for (const {
         id,
         p,
@@ -297,7 +370,9 @@ export function createCity(canvases, inspect) {
       }
       if (!frame) return;
       const prev = old?.[i]?.frame.vehicles;
-      for (const [id, car] of Object.entries(frame.vehicles)) {
+      const vehicles = Object.entries(frame.vehicles).filter(([key]) => key !== "ambulance");
+      if (frame.vehicles.ambulance) vehicles.push(["ambulance", frame.vehicles.ambulance]);
+      for (const [id, car] of vehicles) {
         const before = prev?.[id]?.position || car.position;
         const a = (car.angle * Math.PI) / 180;
         const offset = road * 0.16;
@@ -305,6 +380,24 @@ export function createCity(canvases, inspect) {
         const y = mix(before[1], car.position[1], t) - offset * Math.sin(a);
         const [u, v] = screen(x, y),
           [xx, yy] = screen(x + Math.sin(a), y + Math.cos(a));
+        if (id === "ambulance") {
+          c.save();
+          c.translate(u, v);
+          c.fillStyle = "#116bf5";
+          c.strokeStyle = "#fff";
+          c.lineWidth = 2;
+          c.shadowColor = "#138aff";
+          c.shadowBlur = 12 * ratio;
+          c.beginPath();
+          c.arc(0, 0, 10, 0, tau);
+          c.fill();
+          c.stroke();
+          c.fillStyle = "white";
+          c.fillRect(-6, -2, 12, 4);
+          c.fillRect(-2, -6, 4, 12);
+          c.restore();
+          continue;
+        }
         c.save();
         c.translate(u, v);
         c.rotate(Math.atan2(yy - v, xx - u));
@@ -395,6 +488,10 @@ export function createCity(canvases, inspect) {
   });
   return {
     network,
+    preview(value) {
+      preview = value;
+      paint(1);
+    },
     select,
     redraw,
     update(states, ms = 0) {

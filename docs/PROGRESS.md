@@ -55,3 +55,7 @@ Added paired SUMO disruptions, checked replay, ambulance priority and interactiv
 # Day 8 · Communication loss and agent decisions
 
 Implemented deterministic link loss, local fallback, automatic recovery and a per-junction decision inspector. Updated car depth and stop-bar alignment in both views. [Day 8](DAY8.md) documents 15 matched runs, 44 passing tests, smoke and three Chrome checks. Mean arrivals fell from 144 to 143.4 under a 120-second blackout despite lower mean wait. No teleports. Stopped before Day 9.
+
+# Day 9 · OpenStreetMap and controlled experiments
+
+Shipped a pinned Berkeley road subset, matched four-way experiments, paired uncertainty audit and larger Vision maps with car sizing. [Day 9](DAY9.md) covers 60 runs, 9,460 checked native durations, zero teleports, 46 passing tests, smoke and four Chrome suites. Adaptive had the lowest mean wait. The rush-hour MARL versus adaptive interval crossed zero. Berkeley uses simulated traffic, with local fallback at two of eight signals. Stopped before Day 10.

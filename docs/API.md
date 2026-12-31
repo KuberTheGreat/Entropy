@@ -118,3 +118,9 @@ Wait for the paired frame before sending another command. Accepted frames includ
 With one cooperative MARL controller in the comparison, send `{"event":{"kind":"loss","percent":50,"duration_s":120}}`. Percent accepts integer 50 or 100. Duration accepts 30, 60 or 120 seconds. Both schedules record the event, but only MARL exchanges messages. One outage can coexist with road events and surges. A clear command cancels all three. The active interval is in frame.chaos.fault with an exclusive until_s.
 
 For MARL, frame.decision.agents maps junction IDs to scores in rule order, proposed rule, fallback flag, received and missing sender IDs, active served count, halted served count, opposing queue and mean neighbor_volume and neighbor_queue (null when isolated). The executed rule is in frame.decision.rules. The snapshot persists until the next decision. See [Day 8](DAY8.md).
+
+### Road networks
+
+GET `/api/v1/vision?network=berkeley` previews Berkeley. Include `"network":"berkeley"` in the initial comparison object for the same roads. Omit the field or use default for the server configuration. The browser cannot supply a filesystem path. For a different validated OSM source, start `./scripts/vision.sh --config configs/berkeley.yaml` with your configuration substituted. Normal HTTP sessions use the server configuration.
+
+OSM geometry includes osm=true and paths with junction endpoints for rendering. Lanes retain the original sample points. Junction keys remain SUMO IDs, displayed as sorted S1, S2 and so on in the inspector. The OSM comparison supports message loss and clear. Grid-specific directed interventions require the research grid.

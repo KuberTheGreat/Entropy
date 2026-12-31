@@ -4,11 +4,13 @@
 
 Decentralized Multi-Agent Reinforcement Learning for Autonomous Urban Mobility.
 
-How much can intersections accomplish with local information and limited communication? ENTROPY compares fixed-time, vehicle-actuated, centralized DQN and cooperative multi-agent control on identical traffic. The current release runs real microscopic traffic in Eclipse SUMO on CPU. Nine agents exchange local traffic information and select a rule independently every three seconds. See the [Day 4 benchmark](docs/DAY4.md) and [Day 6 browser verification](docs/DAY6.md).
+How much can intersections accomplish with local information and limited communication? ENTROPY compares fixed-time, vehicle-actuated, centralized DQN and cooperative multi-agent control on identical traffic. The current release runs real microscopic traffic in Eclipse SUMO on CPU. On the reference grid, nine agents exchange local traffic information and select a rule independently every three seconds. See the [Day 4 benchmark](docs/DAY4.md) and [Day 6 browser verification](docs/DAY6.md).
+
+Choose **Berkeley · OSM** to run on [OpenStreetMap roads](data/README.md) with synthetic traffic. Press **F** for large maps or click the car icon to enlarge vehicles without zooming. See the [60-run comparison and uncertainty estimates](docs/DAY9.md).
 
 Choose **Cooperative MARL → Chaos mode → Message loss** to interrupt communications. Select a junction to inspect its scores, delivered messages and fallback rule. See the [Day 8 benchmark and inspector guide](docs/DAY8.md).
 
-Open **Chaos mode** to dispatch an ambulance, close a road, slow traffic or inject a demand surge in both simulations. See the [Day 7 guide and matched priority trials](docs/DAY7.md).
+On the research grid, open **Chaos mode** to dispatch an ambulance, close a road, slow traffic or inject a demand surge in both simulations. See the [Day 7 guide and matched priority trials](docs/DAY7.md).
 
 ![ENTROPY Vision comparing fixed-time and cooperative control at 600 seconds](docs/vision.png)
 

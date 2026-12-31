@@ -73,3 +73,7 @@ For a moving ambulance with priority enabled, TraCI supplies the next two signal
 ## Day 8 · Communication failure model
 
 Episode resolves pending outage or clear events before the decision at that timestamp. Cooperative.deliver samples directed links in stable receiver and sender order using an independent NumPy generator seeded by traffic seed and simulation milliseconds. Loss does not consume the demand or exploration random streams. Observation pooling excludes missing senders. An isolated receiver uses zero message features for a diagnostic model proposal and executes local gap-out instead. Training and reward exchange stay unchanged. The API exposes the same inference scores and message mask used to select the applied rule. Replay regenerates delivery from the checked event schedule and seed.
+
+## Day 9 · Imported road networks
+
+An optional osm section selects local checksum-pinned OSM XML and netconvert. The grid block stays in the shared configuration for compatibility. The importer retains passenger edges, simplifies geometry, joins nearby junctions, disables turnarounds and checks signal phases and speed against yellow duration. Only small networks compatible with protected single-approach programs, routable boundary edges and signal nodes are supported. The sealed network keeps the historical grid.net.xml filename even for OSM. Replay consumes those exact bytes. Vision projects imported lane polylines directly in both views and skips generated grid scenery. The straight-corridor event catalog is grid-specific. See [Day 9](DAY9.md).

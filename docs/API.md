@@ -98,3 +98,17 @@ GET `/api/v1/vision` returns generated road geometry and the configured defaults
 Choose two distinct available controllers. The server reserves two slots under the creation lock, prepares A, restores its checked inputs for B and verifies equality of the networks and hashes. The first reply has type ready, a network object, and two session snapshots in states ordered A then B. Send the literal text `step` once per interval. Each frame reply contains both updated snapshots at the same simulation time. The browser sends only one outstanding request. Sessions use manual stepping and therefore remain paused in the individual HTTP listings during playback. The browser tracks playback speed separately. Individual HTTP control returns 409 while the pair is owned by Vision.
 
 The last frame contains both summaries. The server closes the socket on completion. Send `stop` or disconnect to stop both sessions early. A comparison error carries an error string and ends the pair. Unlike ordinary read-only session streams, the comparison socket owns the two SUMO children. A new comparison starts from zero.
+
+### Vision interventions
+
+Use a key from `geometry.roads` on GET `/api/v1/vision`. On the established comparison socket send one JSON text message in place of a step. Examples follow, one message per line.
+
+```jsonl
+{"event":{"kind":"ambulance","edge":"A1B1","priority":true}}
+{"event":{"kind":"surge","edge":"A2B2","duration_s":30}}
+{"event":{"kind":"closure","edge":"B0B1","duration_s":60}}
+{"event":{"kind":"clear"}}
+{"event":{"kind":"incident","edge":"B2C2","duration_s":120}}
+```
+
+Wait for the paired frame before sending another command. Accepted frames include the event with its pre-step time_s. Each state's frame.chaos includes road, surge, ambulance, requested junction IDs, rerouted and injected counts. A rejected intervention returns type rejected and an error string. Both clocks remain unchanged and the socket stays open. Durations are 30, 60 or 120 seconds. After 64 logged commands only clear is accepted. See [Day 7](DAY7.md) for route conflicts and limits.

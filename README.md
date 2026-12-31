@@ -6,6 +6,8 @@ Decentralized Multi-Agent Reinforcement Learning for Autonomous Urban Mobility.
 
 How much can intersections accomplish with local information and limited communication? ENTROPY compares fixed-time, vehicle-actuated, centralized DQN and cooperative multi-agent control on identical traffic. The current release runs real microscopic traffic in Eclipse SUMO on CPU. Nine agents exchange local traffic information and select a rule independently every three seconds. See the [Day 4 benchmark](docs/DAY4.md) and [Day 6 browser verification](docs/DAY6.md).
 
+Open **Chaos mode** to dispatch an ambulance, close a road, slow traffic or inject a demand surge in both simulations. See the [Day 7 guide and matched priority trials](docs/DAY7.md).
+
 ![ENTROPY Vision comparing fixed-time and cooperative control at 600 seconds](docs/vision.png)
 
 ```mermaid

@@ -6,7 +6,7 @@
 4. **Cooperative multi-agent reinforcement learning.** Trained nine agents with shared parameters and one-hop messages. See [Day 4](DAY4.md).
 5. **Backend and real-time simulation API.** Implemented local HTTP controls, WebSocket state and replay. See [Day 5](DAY5.md).
 6. **Interactive frontend.** ENTROPY Vision now compares synchronized SUMO simulations in the browser with linked maps and analytics. See [Day 6](DAY6.md).
-7. **Chaos mode and emergency corridors.** ENTROPY Chaos will inject accidents, closures and demand surges and test dynamic green corridors.
+7. **Chaos mode and emergency corridors.** Vision supports matched incidents, closures, surges and ambulance priority. See [Day 7](DAY7.md).
 8. **Fault tolerance and agent explainability.** Simulate message loss and inspect individual decisions.
 9. **Controlled research experiments.** Import OpenStreetMap networks, measure congestion, travel time and emissions, and quantify uncertainty.
 10. **Deployment, documentation and portfolio presentation.** Publish reproducible local workflows, limitations and supported findings.

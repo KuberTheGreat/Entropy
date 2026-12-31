@@ -47,3 +47,7 @@ The test server was shut down. The service is local, unauthenticated and limited
 Implemented a browser dashboard with linked isometric and overhead maps, matched two-controller playback, junction inspection, analytics and paired CSV export. The [Day 6 report](DAY6.md) records 39 passing tests, the headless smoke test, desktop and mobile browser verification, 1,200 exported rows and 13 reference files matching Day 4.
 
 The renderer is designed for the generated grid. Decorative scenery and enlarged vehicle symbols are illustrative. The final frame persists until reset or another run. Stopped before chaos mode.
+
+# Day 7 · Chaos mode and green corridors
+
+Added paired SUMO disruptions, checked replay, ambulance priority and interactive Vision overlays. [Day 7 results](DAY7.md) cover 43 passing tests, a 120-second smoke run, two Chrome checks and eight matched runs with zero teleports. Ambulance travel fell for three controllers and stayed unchanged for DQN on the tested route. The live wait counter included one extra stationary sample compared with SUMO. Stopped before fault tolerance and agent explainability.

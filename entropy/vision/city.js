@@ -334,6 +334,16 @@ export function createCity(canvases, inspect) {
         const size = clamp(scale * road * 0.39, 7, 17);
         c.save();
         if (frame) {
+          const agent = frame.decision?.agents?.[id];
+          if (agent?.missing.length) {
+            c.strokeStyle = agent.fallback ? "#ff646d" : "#ffbd50";
+            c.lineWidth = 2;
+            c.setLineDash(agent.fallback ? [] : [3, 3]);
+            c.beginPath();
+            c.arc(x, y, Math.max(10, road * scale * 0.48), 0, tau);
+            c.stroke();
+            c.setLineDash([]);
+          }
           const seen = new Set();
           net.controlled_lanes[id].forEach((lane, k) => {
             const [u, v] = net.lanes[lane].at(-1);
@@ -372,14 +382,50 @@ export function createCity(canvases, inspect) {
       const prev = old?.[i]?.frame.vehicles;
       const vehicles = Object.entries(frame.vehicles).filter(([key]) => key !== "ambulance");
       if (frame.vehicles.ambulance) vehicles.push(["ambulance", frame.vehicles.ambulance]);
+      const poses = [],
+        approaches = new Map();
       for (const [id, car] of vehicles) {
         const before = prev?.[id]?.position || car.position;
         const a = (car.angle * Math.PI) / 180;
-        const offset = road * 0.16;
-        const x = mix(before[0], car.position[0], t) + offset * Math.cos(a);
-        const y = mix(before[1], car.position[1], t) - offset * Math.sin(a);
-        const [u, v] = screen(x, y),
-          [xx, yy] = screen(x + Math.sin(a), y + Math.cos(a));
+        const forward = Math.sin(a),
+          north = Math.cos(a);
+        const offset = road * 0.18;
+        const x = mix(before[0], car.position[0], t) + offset * north;
+        const y = mix(before[1], car.position[1], t) - offset * forward;
+        // SUMO positions the nose. Expand the approach to the painted stop bar,
+        // easing back to native positions through the crossing and mid-block.
+        const pose = { id, car, forward, north, x, y, shift: 0, z: clamp(scale, 0.57, 2.4) };
+        poses.push(pose);
+        for (const { p, id: junction } of nodes) {
+          const along = (p[0] - x) * forward + (p[1] - y) * north;
+          const across = (p[0] - x) * north - (p[1] - y) * forward;
+          if (Math.abs(across) > road / 2 || along <= 0 || along >= Math.min(dx, dy) * 0.87) continue;
+          const bar = road * 0.72 + 7;
+          pose.shift = (bar - 7) * Math.max(0, Math.min(along / 7, 1, (95 - along) / 88));
+          pose.distance = along;
+          const key = junction + ":" + Math.round(car.angle / 90);
+          if (!approaches.has(key)) approaches.set(key, []);
+          approaches.get(key).push(pose);
+          break;
+        }
+      }
+      // Keep projected bumpers apart. Shrink dense queues to fit the block.
+      for (const queue of approaches.values()) {
+        queue.sort((a, b) => a.distance - b.distance);
+        const pixelsPerMeter = scale * (cam.plan ? 1 : 0.827);
+        const limit = Math.min(dx, dy) * 0.87;
+        let rear = 0;
+        queue.forEach((pose, i) => {
+          const nose = Math.max(rear, pose.distance + pose.shift);
+          pose.shift = nose - pose.distance;
+          const space = (limit - nose) / (queue.length - i);
+          pose.z = Math.min(pose.z, Math.max(0.3, (space * pixelsPerMeter) / 16));
+          rear = nose + (16 * pose.z) / pixelsPerMeter;
+        });
+      }
+      for (const { id, car, x, y, shift, forward, north, z } of poses) {
+        const [u, v] = screen(x - shift * forward, y - shift * north),
+          [xx, yy] = screen(x + (1 - shift) * forward, y + (1 - shift) * north);
         if (id === "ambulance") {
           c.save();
           c.translate(u, v);
@@ -400,20 +446,30 @@ export function createCity(canvases, inspect) {
         }
         c.save();
         c.translate(u, v);
-        c.rotate(Math.atan2(yy - v, xx - u));
-        const z = clamp(scale, 0.67, 2.2);
+        const angle = Math.atan2(yy - v, xx - u);
         c.scale(z, z);
-        c.shadowBlur = 6 * ratio;
-        c.shadowColor = color;
-        c.fillStyle = color;
-        c.beginPath();
-        c.roundRect(-6, -3, 12, 6, 1.8);
-        c.fill();
-        c.shadowBlur = 0;
-        c.fillStyle = "#09121b99";
-        c.fillRect(1, -2, 2, 4);
-        c.fillStyle = "#fafaff";
-        c.fillRect(4, -2, 1, 4);
+        // Screen-vertical extrusion keeps the roof above the chassis in both directions.
+        const layer = (height, fill, x, y, w, h, r) => {
+          c.save();
+          c.translate(0, cam.plan ? 0 : -height);
+          c.rotate(angle);
+          c.fillStyle = fill;
+          c.beginPath();
+          c.roundRect(x, y, w, h, r);
+          c.fill();
+          c.restore();
+        };
+        layer(-1, "#02060bd9", -12, -3.6, 12.5, 7.2, 2);
+        layer(0.2, color, -12, -3.3, 12, 6.6, 1.6);
+        layer(0.3, "#09132d88", -12, -3.3, 12, 6.6, 1.6);
+        layer(1.9, color, -12, -3.3, 12, 6.6, 1.6);
+        layer(2.4, "#102439", -9.8, -2.8, 7.3, 5.6, 1.3);
+        layer(3.6, color, -8.7, -2.45, 4.5, 4.9, 1);
+        layer(3.7, "#ffffff80", -8.5, -2.3, 4, 1, 0.4);
+        for (const side of [-2.5, 1.2]) {
+          layer(2, "#fffde3", -1.4, side, 1.3, 1.4, 0.4);
+          layer(1.7, car.speed < 0.1 ? "#ff4545" : "#ac3543", -12, side, 1.1, 1.4, 0.3);
+        }
         c.restore();
       }
     });

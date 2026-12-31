@@ -51,7 +51,14 @@
             <button data-kind="closure"><i data-icon="ban"></i>Closure</button>
             <button data-kind="surge"><i data-icon="surge"></i>Surge</button>
             <button data-kind="ambulance" aria-pressed="true"><i data-icon="cross"></i>Ambulance</button>
+            <button data-kind="loss"><i data-icon="link"></i>Message loss</button>
           </div>
+          <label class="field" id="lossBox" hidden>
+            <select id="loss" aria-label="Message loss">
+              <option value="50">50% loss</option>
+              <option value="100">Blackout</option></select
+            ><i data-icon="down"></i>
+          </label>
           <label class="field"
             ><select id="edge" aria-label="Directed road"></select
             ><i data-icon="down"></i
@@ -65,7 +72,7 @@
           ></label>
           <label id="priorityBox"><input type="checkbox" id="priority" checked /> Green corridor</label>
           <button id="apply">Dispatch</button>
-          <button id="clear" title="Lift the current road restriction and end the surge">
+          <button id="clear" title="Restore communication, lift restrictions and end the surge">
             Clear disruptions
           </button>
         </div>
@@ -189,6 +196,11 @@
       </p>
       <p>Unavailable controllers require trained checkpoints at server startup.</p>
       <div class="keys"><kbd>Space</kbd> Play / pause <kbd>→</kbd> Step <kbd>R</kbd> Reset</div>
+      <p>
+        Choose Cooperative MARL and select Message loss in Chaos mode. Click a junction to inspect the
+        last decision. Q scores rank rules 0, 1 and 2. Amber rings indicate missing messages and red
+        rings indicate local fallback. Clear disruptions restores communication at the next decision.
+      </p>
     </dialog>
     <dialog id="timeline">
       <button class="icon" aria-label="Close event log"><i data-icon="close"></i></button>

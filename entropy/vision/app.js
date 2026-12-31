@@ -132,6 +132,7 @@ let kind = "ambulance",
   awaitingEvent = false,
   events = [];
 const labels = {
+  loss: "Message loss",
   ambulance: "Ambulance",
   surge: "Traffic surge",
   incident: "Incident",
@@ -140,6 +141,10 @@ const labels = {
 };
 const effects = all("[data-kind]");
 function updateDeck() {
+  const outage = kind === "loss";
+  const available = selects.some((el) => el.value === "marl");
+  $("#edge").parentElement.hidden = outage;
+  $("#lossBox").hidden = !outage;
   const rescue = kind === "ambulance";
   const a = states?.[0].frame.chaos;
   const road = net?.roads?.[$("#edge").value];
@@ -150,7 +155,7 @@ function updateDeck() {
   $("#apply").disabled = !!(
     unavailable ||
     !road ||
-    (rescue ? a?.ambulance : kind === "surge" ? a?.surge : a?.road)
+    (outage ? !available || a?.fault : rescue ? a?.ambulance : kind === "surge" ? a?.surge : a?.road)
   );
   $("#apply").textContent =
     queued || awaitingEvent
@@ -159,11 +164,16 @@ function updateDeck() {
       ? a?.ambulance
         ? "Dispatched"
         : "Dispatch"
+      : outage
+      ? "Apply to MARL"
       : "Apply to both";
-  $("#clear").disabled = !!(unavailable || !(a?.road || a?.surge));
+  $("#clear").disabled = !!(unavailable || !(a?.road || a?.surge || a?.fault));
   $("#log").disabled = !events.length;
   $("#log").textContent = "Event log (" + events.length + ")";
   const hints = {
+    loss: available
+      ? "Select a junction to inspect messages and Q scores. Isolated agents use local control."
+      : "Choose Cooperative MARL on one side to simulate message loss.",
     ambulance: "Dispatch once per run along the highlighted route. Priority respects clearance phases.",
     incident: "Simulate an accident with a temporary 2 m/s speed limit on this directed road.",
     closure: "Close this direction to passenger traffic and reroute affected trips.",
@@ -186,7 +196,31 @@ function updateDeck() {
         " s left",
     );
   }
-  if (a?.injected || active.length)
+  if (a?.fault)
+    active.push(
+      a.fault.percent + "% loss · " + Math.ceil(a.fault.until_s - states[0].time_s) + " s left",
+    );
+  const agents = states?.find((s) => s.frame.decision?.agents)?.frame.decision.agents;
+  if (
+    agents &&
+    (a?.fault ||
+      (kind === "loss" && !$("#deck").hidden) ||
+      Object.values(agents).some((d) => d.missing.length))
+  ) {
+    const list = Object.values(agents);
+    const got = list.reduce((n, d) => n + d.received.length, 0);
+    const total = list.reduce((n, d) => n + d.missing.length, got);
+    active.push(
+      "MARL · " +
+        got +
+        "/" +
+        total +
+        " messages · " +
+        list.filter((d) => d.fallback).length +
+        " local fallback",
+    );
+  }
+  if (a?.injected || a?.road)
     active.push(
       "Added " +
         a.injected +
@@ -238,7 +272,7 @@ function updateDeck() {
 }
 function target() {
   const road = net?.roads?.[$("#edge").value];
-  city.preview(!$("#deck").hidden && road ? { kind, edge: $("#edge").value } : null);
+  city.preview(!$("#deck").hidden && road && kind !== "loss" ? { kind, edge: $("#edge").value } : null);
   updateDeck();
 }
 $("#chaos").onclick = () => {
@@ -272,7 +306,7 @@ function intervene(request) {
 $("#apply").onclick = () =>
   intervene({
     kind,
-    edge: $("#edge").value,
+    ...(kind === "loss" ? { percent: Number($("#loss").value) } : { edge: $("#edge").value }),
     ...(kind === "ambulance"
       ? { priority: $("#priority").checked }
       : { duration_s: Number($("#duration").value) }),
@@ -288,6 +322,7 @@ $("#log").onclick = () => {
       li.append(
         when,
         labels[e.kind] +
+          (e.kind === "loss" ? " · " + e.percent + "% · " + e.duration_s + " s" : "") +
           (r
             ? " · " +
               r.start +
@@ -373,6 +408,46 @@ function inspect() {
           " · " +
           ["Hold while occupied", "Clear moving approach", "Compare demand"][action],
       );
+    }
+    const d = f?.decision?.agents?.[selected];
+    if (d) {
+      const line = (value, style = "") => {
+        const el = document.createElement("div");
+        el.className = style;
+        el.textContent = value;
+        box.append(el);
+      };
+      line(
+        (d.fallback ? "Local fallback · model proposed " + d.proposed : "Model choice · highest Q") +
+          " at " +
+          f.decision.time_s +
+          " s",
+        d.fallback ? "fallback" : "learned",
+      );
+      line("Served " + d.active + " · halted " + d.halted + " · opposing queue " + d.opposing);
+      line(
+        "Received " +
+          (d.received.join(", ") || "none") +
+          (d.missing.length ? " · lost " + d.missing.join(", ") : ""),
+      );
+      if (!d.fallback)
+        line(
+          "Neighbor mean · " +
+            d.neighbor_volume.toFixed(1) +
+            " cars · " +
+            d.neighbor_queue.toFixed(1) +
+            " halted",
+        );
+      const ranking = document.createElement("div");
+      ranking.className = "ranking";
+      d.scores.forEach((value, i) => {
+        const score = document.createElement("span");
+        score.textContent = "Q" + i + " " + value.toFixed(3);
+        score.title = ["Hold while occupied", "Clear moving approach", "Compare demand"][i];
+        if (i === d.proposed) score.className = "best";
+        ranking.append(score);
+      });
+      box.append(ranking);
     }
     box.querySelector("button").onclick = () => city.select(null);
   });
@@ -694,6 +769,7 @@ async function init() {
         error();
         if (selects[1 - i].value === select.value) selects[1 - i].value = select.dataset.last;
         selects.forEach((el) => (el.dataset.last = el.value));
+        updateDeck();
         if (analytics) chart();
       };
       select.dataset.last = select.value;

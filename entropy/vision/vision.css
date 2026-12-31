@@ -1043,3 +1043,40 @@ input:disabled {
     right: 46px;
   }
 }
+.inspect {
+  max-width: calc(100% - 28px);
+  max-height: calc(100% - 28px);
+  overflow: auto;
+  line-height: 1.55;
+}
+.learned,
+.fallback {
+  margin-top: 5px;
+  color: #61ecc4;
+  font-weight: 600;
+}
+.fallback {
+  color: #ffb46f;
+}
+.ranking {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.ranking span {
+  padding: 4px;
+  background: #202e40;
+  border-radius: 4px;
+}
+.ranking .best {
+  background: #124444;
+  color: #92fff5;
+}
+.effects button[data-kind="loss"][aria-pressed="true"] {
+  background: #342349;
+  color: #e4c4ff;
+}

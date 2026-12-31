@@ -112,3 +112,9 @@ Use a key from `geometry.roads` on GET `/api/v1/vision`. On the established comp
 ```
 
 Wait for the paired frame before sending another command. Accepted frames include the event with its pre-step time_s. Each state's frame.chaos includes road, surge, ambulance, requested junction IDs, rerouted and injected counts. A rejected intervention returns type rejected and an error string. Both clocks remain unchanged and the socket stays open. Durations are 30, 60 or 120 seconds. After 64 logged commands only clear is accepted. See [Day 7](DAY7.md) for route conflicts and limits.
+
+### Communication loss
+
+With one cooperative MARL controller in the comparison, send `{"event":{"kind":"loss","percent":50,"duration_s":120}}`. Percent accepts integer 50 or 100. Duration accepts 30, 60 or 120 seconds. Both schedules record the event, but only MARL exchanges messages. One outage can coexist with road events and surges. A clear command cancels all three. The active interval is in frame.chaos.fault with an exclusive until_s.
+
+For MARL, frame.decision.agents maps junction IDs to scores in rule order, proposed rule, fallback flag, received and missing sender IDs, active served count, halted served count, opposing queue and mean neighbor_volume and neighbor_queue (null when isolated). The executed rule is in frame.decision.rules. The snapshot persists until the next decision. See [Day 8](DAY8.md).

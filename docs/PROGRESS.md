@@ -51,3 +51,7 @@ The renderer is designed for the generated grid. Decorative scenery and enlarged
 # Day 7 · Chaos mode and green corridors
 
 Added paired SUMO disruptions, checked replay, ambulance priority and interactive Vision overlays. [Day 7 results](DAY7.md) cover 43 passing tests, a 120-second smoke run, two Chrome checks and eight matched runs with zero teleports. Ambulance travel fell for three controllers and stayed unchanged for DQN on the tested route. The live wait counter included one extra stationary sample compared with SUMO. Stopped before fault tolerance and agent explainability.
+
+# Day 8 · Communication loss and agent decisions
+
+Implemented deterministic link loss, local fallback, automatic recovery and a per-junction decision inspector. Updated car depth and stop-bar alignment in both views. [Day 8](DAY8.md) documents 15 matched runs, 44 passing tests, smoke and three Chrome checks. Mean arrivals fell from 144 to 143.4 under a 120-second blackout despite lower mean wait. No teleports. Stopped before Day 9.

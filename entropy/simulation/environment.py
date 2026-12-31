@@ -14,6 +14,7 @@ from traci import constants as tc
 
 from entropy.controllers.base import Controller
 from .network import binary
+from .chaos import Chaos
 
 
 class Environment:
@@ -21,6 +22,7 @@ class Environment:
         self.cfg, self.folder, self.controller, self.gui = cfg, folder, controller, gui
         self.conn = self.process = None
         self.delay = delay
+        self.chaos: Chaos | None = None
 
     def __enter__(self) -> Self:
         port = sumolib.miscutils.getFreeSocketPort()
@@ -69,6 +71,8 @@ class Environment:
             raise StopIteration
         c = self.conn
         self.controller.step(c)
+        if self.chaos:
+            self.chaos.before(c, self.time)
         c.simulationStep()
         sim = c.simulation
         departed, arrived = sim.getDepartedIDList(), sim.getArrivedIDList()
@@ -83,8 +87,11 @@ class Environment:
                  for key, v in c.lane.getAllSubscriptionResults().items()}
         signals = {key: v[tc.TL_RED_YELLOW_GREEN_STATE]
                    for key, v in c.trafficlight.getAllSubscriptionResults().items()}
-        return dict(time=self.time, vehicles=vehicles, lanes=lanes, signals=signals,
+        obs = dict(time=self.time, vehicles=vehicles, lanes=lanes, signals=signals,
                     departed=departed, arrived=arrived, teleports=sim.getStartingTeleportIDList())
+        if self.chaos:
+            obs["chaos"] = self.chaos.after(c, obs)
+        return obs
 
     def hold(self) -> None:
         """Leave the final frame interactive until the window or terminal releases it."""

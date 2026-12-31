@@ -54,6 +54,11 @@ def describe(source: Path) -> dict:
 def restore(source: Path, folder: Path) -> tuple[dict, str]:
     """Verify the exact bytes copied, including the original seed and horizon."""
     manifest = describe(source)
+    events = source/"events.json"
+    digest = manifest.pop("events_sha256", None)
+    if events.exists() or digest is not None:
+        if not events.is_file() or sha256(events.read_bytes()).hexdigest() != digest:
+            raise ValueError("Replay event checksum mismatch")
     inputs = {name: (source/name).read_bytes() for name in FILES}
     hashes = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     if "hashes" not in manifest:

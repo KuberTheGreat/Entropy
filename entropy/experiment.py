@@ -7,6 +7,7 @@ from shutil import copyfile
 import os
 from pathlib import Path
 
+import sumolib
 import yaml
 
 from entropy import replay
@@ -16,6 +17,7 @@ from entropy.controllers.fixed_time import FixedTime
 from entropy.controllers.adaptive import Adaptive
 from entropy.metrics.collector import Collector
 from entropy.simulation.environment import Environment
+from entropy.simulation.chaos import Chaos, routes
 from entropy.utils.logging import event
 
 
@@ -29,14 +31,25 @@ class Episode:
     env: Environment
     metrics: Collector
     obs: dict | None = None
+    schedule: list[dict] | None = None
 
     def step(self) -> dict:
+        if self.schedule:
+            now = self.obs["time"] if self.obs else 0.
+            while self.schedule and self.schedule[0]["time_s"] <= now:
+                item = self.schedule.pop(0)
+                if item.pop("time_s") != now:
+                    raise ValueError("Event time is not aligned to a simulation step")
+                self.env.chaos.pending.append(item)
         controller = self.env.controller
         if isinstance(controller, DQN) and len(self.metrics.rows) % round(INTERVAL/controller.dt) == 0:
             if self.obs is not None:
                 controller.observe(self.obs)
             controller.decide(self.env.time)
+        injected = self.env.chaos.injected if self.env.chaos else 0
         self.obs = self.env.step()
+        if self.env.chaos:
+            self.metrics.planned += self.env.chaos.injected - injected
         self.metrics.record(self.obs)
         return self.obs
 
@@ -44,6 +57,8 @@ class Episode:
         folder = self.env.folder
         if isinstance(self.env.controller, DQN):
             (folder/"actions.json").write_text(json.dumps(self.env.controller.actions))
+        if self.env.chaos and self.env.chaos.events:
+            self.env.chaos.export(folder)
         if self.metrics.rows:
             self.metrics.export(folder)
 
@@ -84,7 +99,11 @@ def prepare_episode(cfg: dict, scenario: str, gui: bool = False, *, policy: str 
     (folder / "run.yaml").write_text(yaml.safe_dump(metadata))
     metrics = Collector(replay.planned(folder), cfg["step_s"])
     event("started", folder=folder, planned=metrics.planned, controller=policy)
-    return Episode(Environment(cfg, folder, controller, gui, delay), metrics)
+    episode = Episode(Environment(cfg, folder, controller, gui, delay), metrics)
+    if source and (source/"events.json").is_file():
+        episode.schedule = json.loads((source/"events.json").read_text())
+        episode.env.chaos = Chaos(routes(sumolib.net.readNet(str(folder/"grid.net.xml"))), cfg)
+    return episode
 
 
 def run(cfg: dict, scenario: str, gui: bool = False, *, policy: str = "fixed_time",

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ENTROPY · How traffic signals cooperate</title>
+    <meta
+      name="description"
+      content="Explore a controlled comparison of four traffic policies across 60 SUMO simulations in downtown Berkeley."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: #f6f4ee;
+        --ink: #15202b;
+        --accent: #ff703d;
+        --line: #c8c9c5;
+        --teal: #00665d;
+      }
+      body {
+        margin: 0;
+        font:
+          17px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      header,
+      main,
+      footer {
+        width: min(92%, 1260px);
+        margin: auto;
+      }
+      header,
+      footer,
+      .controls,
+      .options,
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 850;
+        letter-spacing: 3px;
+        gap: 12px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      header a,
+      footer a {
+        font-size: 15px;
+        font-weight: 650;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.055em;
+        line-height: 1.03;
+      }
+      h1 {
+        font-size: clamp(46px, 5vw, 78px);
+        margin: 18px 0 24px;
+      }
+      h2 {
+        font-size: clamp(34px, 4vw, 58px);
+        margin: 12px 0;
+      }
+      small,
+      .tag {
+        font:
+          600 12px/1.6 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+      }
+      .tag {
+        color: var(--teal);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 4fr 6fr;
+        gap: 5%;
+        align-items: center;
+        padding: 60px 0;
+      }
+      .hero p {
+        max-width: 41ch;
+      }
+      img {
+        width: 100%;
+        display: block;
+        border-radius: 12px;
+      }
+      figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+        padding: 8px 12px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--ink);
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .options {
+        gap: 5px;
+        justify-content: flex-start;
+      }
+      .hero a {
+        display: inline-block;
+        margin-top: 22px;
+        font-weight: 650;
+      }
+      section {
+        border-bottom: 1px solid var(--line);
+        padding: 46px 0;
+      }
+      .results {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        align-items: start;
+        gap: 6%;
+        margin-top: 30px;
+      }
+      .output {
+        background: var(--ink);
+        color: white;
+        padding: 26px;
+        border-radius: 12px;
+      }
+      #delta {
+        font-size: clamp(46px, 5vw, 74px);
+        line-height: 1.2;
+        letter-spacing: -0.06em;
+        color: #ff9367;
+        font-weight: 750;
+      }
+      .output p {
+        margin-top: 16px;
+        font-size: 15px;
+      }
+      .controls {
+        margin: 0 0 18px;
+        font-size: 15px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 135px 1fr 92px;
+        align-items: center;
+        gap: 10px;
+        margin: 19px 0;
+        font-size: 15px;
+      }
+      .row b {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .track {
+        background: #e0dfda;
+        border-radius: 4px;
+      }
+      .bar {
+        height: 24px;
+        background: #425363;
+        border-radius: 4px;
+      }
+      .row:last-child .bar {
+        background: #e85424;
+      }
+      .row:nth-child(2) .bar {
+        background: var(--teal);
+      }
+      .note {
+        font-size: 14px;
+        color: #46505a;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5%;
+      }
+      .columns p {
+        margin-top: 9px;
+        font-size: 16px;
+      }
+      h3 {
+        font-size: 22px;
+        letter-spacing: -0.03em;
+      }
+      footer {
+        border: none;
+        padding-bottom: 44px;
+      }
+      @media (max-width: 850px) {
+        .hero,
+        .results,
+        .columns {
+          grid-template-columns: 1fr;
+          gap: 26px;
+        }
+        .hero,
+        section {
+          padding: 30px 0;
+        }
+        .hero p {
+          max-width: none;
+        }
+        .row {
+          grid-template-columns: 99px 1fr 69px;
+          font-size: 13px;
+          gap: 6px;
+        }
+        button,
+        select {
+          padding: 7px 9px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="#f05b27" aria-hidden="true">
+          <path d="M9 4h30l-6 7H3zm-1 12h25l-6 7H2zm-1 12h30l-6 7H1z" /></svg
+        >ENTROPY
+      </div>
+      <a href="https://github.com/KuberTheGreat/Entropy">Source on GitHub ↗</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="tag">Traffic control / Case study</div>
+          <h1>Can traffic lights learn to cooperate?</h1>
+          <p>
+            ENTROPY lets neighboring signals share queue lengths and choose when to release a green. A
+            paired simulation shows how those decisions change traffic under identical demand.
+          </p>
+          <a href="#evidence">Explore the results ↓</a>
+        </div>
+        <figure>
+          <img
+            id="scene"
+            src="../docs/chaos.png"
+            alt="An ambulance approaching two signalized intersections with priority requests"
+          />
+          <figcaption>
+            <div class="options" id="gallery">
+              <button aria-pressed="true">Ambulance</button><button aria-pressed="false">Blackout</button
+              ><button aria-pressed="false">Berkeley</button>
+            </div>
+            <span id="caption">Green rings mark ambulance priority requests on the same route.</span>
+          </figcaption>
+        </figure>
+      </section>
+      <section id="evidence">
+        <div class="tag">Downtown Berkeley / 60 matched simulations</div>
+        <h2>Four policies, the same traffic</h2>
+        <p>
+          Each comparison uses five traffic seeds, a ten-minute window and the same routes for all four
+          controllers.
+        </p>
+        <div class="results">
+          <div class="output" aria-live="polite">
+            <small>Cooperative vs fixed time</small>
+            <div id="delta"></div>
+            <div id="comparison"></div>
+            <p id="detail"></p>
+          </div>
+          <div>
+            <div class="controls">
+              <div class="options" id="demand">
+                <button aria-pressed="false">Low</button><button aria-pressed="false">Normal</button
+                ><button aria-pressed="true">Rush hour</button>
+              </div>
+              <select aria-label="Measure" id="metric">
+                <option>Total wait · vehicle-s</option>
+                <option>Arrivals · vehicles</option>
+                <option>Completed trip · s</option>
+                <option>Modeled CO₂ · kg</option>
+              </select>
+            </div>
+            <div id="bars"></div>
+            <p class="note" id="note"></p>
+          </div>
+        </div>
+      </section>
+      <section class="columns">
+        <div>
+          <h3>Learning locally</h3>
+          <p>
+            Nine agents trained on a regular grid with shared network weights. Every three seconds, each
+            agent selects one of three rules. SUMO enforces the signal transitions.
+          </p>
+        </div>
+        <div>
+          <h3>Handling silence</h3>
+          <p>
+            Agents use the messages they receive. If none arrive, they switch to a local rule. Two of the
+            eight Berkeley signals had no direct downstream signal neighbor and used fallback throughout.
+          </p>
+        </div>
+        <div>
+          <h3>Reading the evidence</h3>
+          <p>
+            Adaptive control had the lowest mean wait at every demand level. The rush-hour gap between
+            cooperative and adaptive control was uncertain. The paired 95% interval spanned −1,696 to
+            +2,717 vehicle-seconds.
+          </p>
+        </div>
+      </section>
+      <footer>
+        <div class="note">
+          Synthetic demand on roads from
+          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · ODbL 1.0
+        </div>
+        <a href="https://github.com/KuberTheGreat/Entropy/blob/main/docs/DAY9.md"
+          >Methods and limitations ↗</a
+        >
+      </footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const scenes = [
+        ["../docs/chaos.png", "Green rings mark ambulance priority requests on the same route."],
+        ["../docs/outage.png", "Red rings mark the nine agents using local control during a blackout."],
+        ["../docs/berkeley.png", "Fixed-time and cooperative controllers on imported Berkeley roads."],
+      ];
+      function switcher(id, callback) {
+        const buttons = [...el(id).querySelectorAll("button")];
+        buttons.forEach(
+          (button, i) =>
+            (button.onclick = () => {
+              buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+              callback(i);
+            }),
+        );
+      }
+      switcher("gallery", (i) => {
+        const [src, caption] = scenes[i];
+        el("scene").src = src;
+        el("scene").alt = caption;
+        el("caption").textContent = caption;
+      });
+      // Day 9 audited per-seed means, rounded as published. Rows follow the policy labels.
+      const results = [
+        [
+          [2907, 49, 115.3, 11.99],
+          [1454.6, 52.4, 89.2, 9.77],
+          [1474.2, 52.2, 89.4, 9.83],
+          [1516.4, 51.6, 89.9, 9.9],
+        ],
+        [
+          [10388, 141, 128.1, 39.83],
+          [5491, 149.2, 96.4, 31.82],
+          [6217.8, 150.8, 103.3, 33.67],
+          [6178, 148.2, 101.1, 33.51],
+        ],
+        [
+          [27594, 254, 146.5, 90.3],
+          [15501.6, 290.6, 113.5, 72.52],
+          [21538.6, 266.4, 133.3, 84.08],
+          [16011.8, 286.6, 115.9, 74.6],
+        ],
+      ];
+      const policies = ["Fixed time", "Adaptive", "Central DQN", "Cooperative"];
+      let demand = 2;
+      function draw() {
+        const metric = el("metric").selectedIndex;
+        const values = results[demand].map((row) => row[metric]);
+        const diff = (values[3] / values[0] - 1) * 100;
+        const planned = [60, 180, 360][demand];
+        el("delta").textContent = (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(1) + "%";
+        el("comparison").textContent = [
+          "in total waiting time",
+          "in completed trips",
+          "in trip duration for finishers",
+          "in modeled CO₂",
+        ][metric];
+        el("detail").textContent =
+          "Of " +
+          planned +
+          " scheduled vehicles, " +
+          results[demand][3][1] +
+          " arrived on average under cooperative control. Fixed time averaged " +
+          results[demand][0][1] +
+          ".";
+        el("note").textContent = [
+          "Includes halted time for vehicles still in traffic at the cutoff.",
+          "All vehicles departed. Unfinished trips are excluded from arrivals.",
+          "Only trips completed by 600 seconds contribute to the mean.",
+          "Total modeled emissions depend on both congestion and throughput.",
+        ][metric];
+        el("bars").replaceChildren();
+        values.forEach((v, i) => {
+          const row = document.createElement("div");
+          row.className = "row";
+          row.innerHTML = '<span></span><div class="track"><div class="bar"></div></div><b></b>';
+          row.firstChild.textContent = policies[i];
+          row.querySelector(".bar").style.width = (100 * v) / Math.max(...values) + "%";
+          row.lastChild.textContent = v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+          el("bars").append(row);
+        });
+      }
+      switcher("demand", (i) => {
+        demand = i;
+        draw();
+      });
+      el("metric").onchange = draw;
+      draw();
+    </script>
+  </body>
+</html>

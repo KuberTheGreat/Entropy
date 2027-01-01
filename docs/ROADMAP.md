@@ -9,7 +9,7 @@
 7. **Chaos mode and emergency corridors.** Vision supports matched incidents, closures, surges and ambulance priority. See [Day 7](DAY7.md).
 8. **Fault tolerance and agent explainability.** Vision simulates partial and total message loss and explains applied agent rules. See [Day 8](DAY8.md).
 9. **Controlled research experiments.** Completed 60 matched Berkeley trials with paired uncertainty. See [Day 9](DAY9.md).
-10. **Deployment, documentation and portfolio presentation.** Publish reproducible local workflows, limitations and supported findings.
+10. **Deployment, documentation and portfolio presentation.** Added a private Compose deployment, continuous verification and an offline case study. See [Day 10](DAY10.md).
 
 ## Research questions
 

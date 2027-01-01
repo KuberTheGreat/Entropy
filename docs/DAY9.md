@@ -47,7 +47,7 @@ For each contrast, subtract within seed and use mean ± 2.77645 × sample SD / �
 
 ## Reproduction
 
-Use the project Python environment and the [original checkpoint workflow](../README.md#train-cooperative-agents-and-compare-all-four-controllers). Run from the repository root with DQN and MARL pointing to their respective files.
+Use the project Python environment and the [original checkpoint workflow](GUIDE.md#train-cooperative-agents-and-compare-all-four-controllers). Run from the repository root with DQN and MARL pointing to their respective files.
 
 ```sh
 .venv/bin/python -m entropy benchmark --config configs/berkeley.yaml --model "$DQN" --marl-model "$MARL" --seeds 11 23 42 67 89

@@ -73,7 +73,7 @@ These results cover one grid and one training run per learned policy. Different 
 
 ## Reproduction
 
-Follow the [training and evaluation instructions](../README.md#train-cooperative-agents-and-compare-all-four-controllers). Local checkpoints and output folders are excluded from Git. The measured files were
+Follow the [training and evaluation instructions](GUIDE.md#train-cooperative-agents-and-compare-all-four-controllers). Local checkpoints and output folders are excluded from Git. The measured files were
 
 - DQN at `outputs/train_20261229T100501.787446Z/dqn.npz`, SHA-256 `44dabfdc44dbd4919477a31ebfe8a1e73eb92dbd30269b3305daa84c966ec8a9`
 - MARL at `outputs/marl_20261230T095440.025850Z/marl.npz`, SHA-256 `04bf55698ce5eae3d769bc015c2a9d33a189b866d2cd90493a402b5b0efc69d0`

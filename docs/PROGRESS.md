@@ -59,3 +59,7 @@ Implemented deterministic link loss, local fallback, automatic recovery and a pe
 # Day 9 · OpenStreetMap and controlled experiments
 
 Shipped a pinned Berkeley road subset, matched four-way experiments, paired uncertainty audit and larger Vision maps with car sizing. [Day 9](DAY9.md) covers 60 runs, 9,460 checked native durations, zero teleports, 46 passing tests, smoke and four Chrome suites. Adaptive had the lowest mean wait. The rush-hour MARL versus adaptive interval crossed zero. Berkeley uses simulated traffic, with local fallback at two of eight signals. Stopped before Day 10.
+
+# Day 10 · Release and portfolio
+
+Prepared ENTROPY 1.0 for private Docker Compose deployment and separate static portfolio hosting. [Release verification](DAY10.md) covers 47 passing tests, the smoke run, browser checks, eight repeated emergency trials and identical native and container summaries across four controllers. The [deployment guide](DEPLOYMENT.md) includes checkpoint mounts, persistence, backup, rollback and optional manual Pages publishing.

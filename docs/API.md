@@ -4,14 +4,14 @@ This server runs headless SUMO on the same machine as its clients. All simulatio
 
 ## Start
 
-From the project root, activate the Python 3.11 environment after running `./scripts/setup.sh`. For fixed-time and adaptive control alone, run `python -m entropy serve`. For all controllers, use the checkpoints from the [training instructions](../README.md#train-cooperative-agents-and-compare-all-four-controllers).
+From the project root, activate the Python 3.11 environment after running `./scripts/setup.sh`. For fixed-time and adaptive control alone, run `python -m entropy serve`. For all controllers, use the checkpoints from the [training instructions](GUIDE.md#train-cooperative-agents-and-compare-all-four-controllers).
 
 ```bash
 python -m entropy serve --config configs/default.yaml --port 8765 \
   --dqn-model "$DQN" --marl-model "$MARL"
 ```
 
-The listener binds to 127.0.0.1. Checkpoints are validated at startup. The default YAML supplies grid, timings, demand rates, horizon, step length, seed and output root. Use configs/smoke.yaml for 120 seconds or configs/demo.yaml for 0.1-second steps. All sessions on one server share the same experiment configuration except for seed and scenario.
+The native listener binds to 127.0.0.1. The [Compose deployment](DEPLOYMENT.md) publishes the container port only on host loopback. Checkpoints are validated at startup. The default YAML supplies grid, timings, demand rates, horizon, step length, seed and output root. Use configs/smoke.yaml for 120 seconds or configs/demo.yaml for 0.1-second steps. All sessions on one server share the same experiment configuration except for seed and scenario.
 
 ## First session
 
@@ -78,7 +78,7 @@ Connect to `ws://127.0.0.1:8765/api/v1/sessions/{id}/stream`. The first message 
 - `frame.vehicles` maps each ID to position [x, y] in network meters, heading angle in SUMO degrees clockwise from north, speed in m/s, current consecutive waiting seconds and a modeled CO₂ rate in mg/s. Positions and lane shapes use the same coordinate system.
 - `frame.signals` maps each junction to the SUMO link state string. Match character indices to controlled_lanes. Multiple turns may share a lane. `frame.lanes` contains count and queue for each non-internal lane.
 - `frame.departed`, `frame.arrived` and `frame.teleports` are ID lists for the latest step. `frame.time` is its end time in seconds.
-- `frame.metrics` holds the latest [Pulse row](../README.md#reading-pulse) or null before the first step. `frame.decision` is null for conventional controllers and before the first learned decision. Otherwise it includes time_s and rules, a single integer for DQN or a junction-to-integer map for MARL. Rule definitions are in [architecture](ARCHITECTURE.md).
+- `frame.metrics` holds the latest [Pulse row](GUIDE.md#reading-pulse) or null before the first step. `frame.decision` is null for conventional controllers and before the first learned decision. Otherwise it includes time_s and rules, a single integer for DQN or a junction-to-integer map for MARL. Rule definitions are in [architecture](ARCHITECTURE.md).
 - `summary` is available after a nonempty run finalizes. For an early stop the elapsed horizon is shorter and incomplete includes future scheduled demand. A session stopped before stepping has no metric rows or summary.
 
 ## Verification and operating limits

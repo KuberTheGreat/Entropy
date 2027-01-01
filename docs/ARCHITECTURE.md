@@ -1,5 +1,20 @@
 # Architecture
 
+```mermaid
+flowchart LR
+  Config[Validated YAML] --> Grid[Generated grid or OSM import]
+  Grid --> Demand[Seeded traffic]
+  Demand --> Inputs[Sealed inputs]
+  Inputs --> Episode
+  Policy[Fixed, adaptive, DQN or MARL] --> Episode
+  Episode <-->|TraCI| SUMO
+  Vision[Browser] <-->|WebSocket| API[Local aiohttp server]
+  API --> Episode
+  CLI --> Episode
+  Episode --> Pulse[Traffic metrics]
+  Pulse --> Exports[CSV, JSON and plots]
+```
+
 The CLI validates the entire YAML document before starting a process. A UTC directory isolates each run. Generation and simulation share the same builders, so a stale scenario file cannot silently affect a run. Replay requires matching configuration, seed and software versions.
 
 **Core.** netgenerate attaches a road at each boundary approach and disables U-turns. sumolib checks the signal count and provides directed passenger paths between distinct terminals. The builder removes the timestamped XML header for repeatability. It verifies the incoming road behind each green and checks each yellow and clearance against the configured duration. One approach at a time sacrifices capacity but avoids opposing turn conflicts. SUMO owns the static clock. FixedTime selects program 0 once and never resets a running phase.
@@ -8,7 +23,7 @@ The CLI validates the entire YAML document before starting a process. A UTC dire
 
 **Pulse.** A collector retains step aggregates and per-vehicle departure times. TraCI reports events after a step, so timestamps are shifted back by one step for insertion and arrival. Integrating stopped samples avoids adding repeated consecutive waiting counters. Sorted subscriptions and accurate floating-point summation stabilize exports. The collector keeps rows in memory, which limits very long, high-frequency experiments. A display-independent Matplotlib Figure writes PNG files after SUMO exits.
 
-**Scope.** Framework discovery accommodates standard macOS installations without editing shell startup files. The small framework path fallback is platform-specific. Output folders and scenario XML are generated locally. No database, API or learning dependencies are required.
+**Scope.** Framework discovery accommodates standard macOS installations without editing shell startup files. The small framework path fallback is platform-specific. Output folders and scenario XML are generated locally. The simulation engine runs without a database or a separate API service.
 
 ## Day 2
 
@@ -40,7 +55,7 @@ Evaluation uses greedy argmax without learning. Each DQN run saves action timest
 
 The cooperative policy uses parameter-sharing independent Q-learning. Each signal has its own observation, action and reward. A single 10 → 32 → 16 → 3 network evaluates the nine local observations in a batch. No global traffic state enters the greedy decision. Each agent chooses among the same three bounded release rules as the centralized DQN. All timing guards and native SUMO transitions remain active.
 
-**ENTROPY Mesh.** At reset the controller maps each incoming lane to its owning signal. The destination of a controlled link identifies a downstream neighbor when its outgoing lane feeds another signal. Deduplicating links removes extra turns and lanes, and boundary exits have no neighbor. The default bidirectional grid has four corners of degree two, four edge signals of degree three and one center of degree four. Each decision uses the eight local features defined above plus the mean incoming vehicle count and mean total queue reported by adjacent signals, each divided by ten. The first observation is zero. Subsequent messages use the same simulation snapshot and travel exactly one hop. Communication is synchronous and lossless.
+**ENTROPY Mesh.** At reset the controller maps each incoming lane to its owning signal. The destination of a controlled link identifies a downstream neighbor when its outgoing lane feeds another signal. Deduplicating links removes extra turns and lanes, and boundary exits have no neighbor. The default bidirectional grid has four corners of degree two, four edge signals of degree three and one center of degree four. Each decision uses the eight local features defined above plus the mean incoming vehicle count and mean total queue reported by adjacent signals, each divided by ten. The first observation is zero. Subsequent messages use the same simulation snapshot and travel exactly one hop. Communication is synchronous and defaults to lossless delivery. See Day 8 for outage injection.
 
 **Learning.** Every three seconds each agent receives the team arrival count divided by the number of agents, minus (0.7 × local halted vehicle-seconds + 0.3 × mean neighboring halted vehicle-seconds) / 10. Queues include incoming non-internal lanes. Only the reward uses the global arrival count. Exploration is independent per signal. A joint step appends one transition per signal to the common 10,000-entry replay buffer and takes one optimizer step after warm-up. The other optimizer and target settings follow Day 3. Format 2 checkpoints store shared weights and training seeds, while format 1 remains reserved for the centralized DQN.
 

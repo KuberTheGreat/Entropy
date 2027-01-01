@@ -1,0 +1,9 @@
+services:
+  vision:
+    volumes:
+      - type: bind
+        source: ${ENTROPY_MODELS:?Set ENTROPY_MODELS to a directory containing trusted checkpoints}
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false

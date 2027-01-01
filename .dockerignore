@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!requirements-runtime.txt
+!requirements-linux.txt
+!entropy/
+!entropy/**
+!configs/
+!configs/*.yaml
+!data/
+!data/berkeley.osm
+!data/README.md
+!scripts/
+!scripts/container.sh
+**/__pycache__/
+**/*.pyc

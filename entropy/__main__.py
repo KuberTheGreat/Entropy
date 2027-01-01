@@ -20,6 +20,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     serve = commands.add_parser("serve", help="Run the local HTTP and WebSocket API")
     serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--container", action="store_true", help="Bind inside an isolated container only")
     serve.add_argument("--dqn-model", type=Path)
     serve.add_argument("--marl-model", type=Path)
     generate = commands.add_parser("generate")
@@ -64,7 +65,7 @@ def main() -> None:
             if not 1 <= args.port <= 65535:
                 parser.error("port must be between 1 and 65535")
             app = create_app(cfg, args.dqn_model, args.marl_model)
-            web.run_app(app, host="127.0.0.1", port=args.port)
+            web.run_app(app, host="0.0.0.0" if args.container else "127.0.0.1", port=args.port)
         elif args.command in ("simulate", "replay"):
             if args.model and args.controller not in ("dqn", "marl"):
                 parser.error("Use --controller dqn or marl with --model")

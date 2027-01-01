@@ -1,0 +1,16 @@
+services:
+  vision:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${ENTROPY_PORT:-8765}:8765"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    volumes:
+      - runs:/app/outputs
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 45s
+volumes:
+  runs:

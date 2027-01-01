@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entropy"
-version = "0.1.0"
+version = "1.0.0"
 description = "Decentralized Multi-Agent Reinforcement Learning for Autonomous Urban Mobility"
 requires-python = ">=3.11,<3.12"
 dependencies = ["traci==1.29.0", "sumolib==1.29.0", "PyYAML==6.0.5", "matplotlib==3.11.2", "numpy==2.4.6", "aiohttp==3.14.5"]

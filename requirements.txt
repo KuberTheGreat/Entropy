@@ -1,7 +1,2 @@
-traci==1.29.0
-sumolib==1.29.0
-PyYAML==6.0.5
-matplotlib==3.11.2
+-r requirements-runtime.txt
 pytest==9.2.0
-numpy==2.4.6
-aiohttp==3.14.5

@@ -4,13 +4,13 @@
 
 **Can traffic signals trained on a regular grid coordinate on real streets?** ENTROPY compares four controllers on matched traffic in Eclipse SUMO. Its browser dashboard streams two live simulations side by side and lets you inspect decisions, interrupt communications and dispatch an ambulance.
 
-[Interactive case study](portfolio/index.html) · [Deployment](docs/DEPLOYMENT.md) · [Experiment results](docs/DAY9.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
+[Try the interactive replay](https://kuberthegreat.github.io/Entropy/#demo) · [Deployment](docs/DEPLOYMENT.md) · [Experiment results](docs/DAY9.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
 
 ![Two controllers responding to the same ambulance dispatch in ENTROPY Vision](docs/chaos.png)
 
 ## Try it
 
-**No installation.** After cloning or downloading the repository, open `portfolio/index.html` in a browser. Explore the recorded comparisons for three demand levels and four metrics. The case study works offline.
+**No installation.** [Play the ten-minute SUMO recording](https://kuberthegreat.github.io/Entropy/#demo). Switch between all four controllers, scrub the timeline, inspect a junction or change the camera. The replay shows one research-grid seed. The charts below it summarize the separate Berkeley experiment. For offline viewing, open `portfolio/index.html` from a complete checkout.
 
 **Live simulation.** With Docker Compose installed and running, start from the repository root.
 

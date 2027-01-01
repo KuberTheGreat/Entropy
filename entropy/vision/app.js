@@ -1,4 +1,5 @@
-import { createCity } from "./city.js";
+import "./city.js";
+const { createCity } = window;
 
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];

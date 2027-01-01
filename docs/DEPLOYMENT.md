@@ -57,7 +57,7 @@ Check that dqn and marl both report true. The entrypoint checks for dqn.npz and 
 
 ## Publish the static case study
 
-Open [portfolio/index.html](../portfolio/index.html) directly from the checkout. To produce a self-contained file with three embedded screenshots, run
+Open [portfolio/index.html](../portfolio/index.html) directly from the checkout. To produce a self-contained file with the embedded replay and three screenshots, run
 
 ```sh
 python3 scripts/build_portfolio.py
@@ -66,6 +66,14 @@ python3 scripts/build_portfolio.py
 Open `dist/entropy.html` locally, attach it to a portfolio submission or upload it as index.html on a static host. The chart uses the [published Berkeley means](DAY9.md). It needs no network requests for images, fonts or data. Outbound links open GitHub and the OpenStreetMap attribution page.
 
 For GitHub Pages, a repository administrator can select GitHub Actions as the Pages source and manually run **Publish static portfolio** on main. That workflow uploads only the bundled HTML. A push alone does not publish the site. The GitHub environment and repository settings control availability.
+
+### Recorded demo
+
+The [public player](https://kuberthegreat.github.io/Entropy/#demo) renders real, recorded SUMO motion with Vision’s Canvas renderer. The default view starts paused at 02:00. Reset for the beginning. Each policy has 601 samples including time zero. Vehicle coordinates are rounded to decimeters, headings to degrees, with a stopped indicator. Signal states, cumulative arrivals and waiting totals are recorded each second. Camera changes and interpolation are illustrative. Changing policies selects a synchronized recording. It does not recompute traffic.
+
+The compressed presentation asset `portfolio/motion.js` contains only grid geometry and those display samples. To refresh it locally, use `.venv/bin/python -m scripts.capture_demo "$ROOT/normal/42"` on a trusted four-controller [grid benchmark](DAY4.md) with its original checkpoints. The capture checks input equality and final summaries. Rebuild the standalone file and verify the portfolio before publishing. Modern browsers need gzip DecompressionStream support. The page sets connect-src to none. Keep the public build independent of live session APIs and never include raw output folders.
+
+To check the published page against the exact local bundle after deployment, run `.venv/bin/python scripts/verify_portfolio.py --url https://kuberthegreat.github.io/Entropy/`. This exercises desktop and emulated mobile playback and checks for unexpected network requests.
 
 ## Verification from source
 

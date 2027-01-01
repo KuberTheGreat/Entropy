@@ -18,3 +18,12 @@
 - RQ3: How resilient is decentralized intelligence when communication between agents fails?
 
 Freeze network, demand and disruptions within each paired trial. Use multiple random seeds, fixed-time and adaptive baselines, held-out demand and disruption scenarios, and separate training and evaluation. Report incomplete trips and teleports alongside all objectives.
+
+## Proposed next phases
+
+These are design proposals. The existing 3×3 grid remains the reference for historical comparisons.
+
+1. **ENTROPY Studio.** Start with a private scenario editor for grid dimensions, signal timing, demand, seed and controller presets. Add a network preview, configuration validation and saved experiment recipes. Verify replay, runtime and memory on 3×3 and 5×5 before offering larger presets. Compare equivalent demand per entry and distinguish new evaluation runs from retrained checkpoints.
+2. **Lane-aware streets.** Introduce per-road lane counts, dedicated turn lanes, one-way links and merges. Render vehicles along lane centerlines and audit legal turns and protected signal movements. Test whether observations normalized by lane capacity improve transfer.
+3. **Roundabouts.** Start with single-lane yield-controlled roundabouts. Measure entry delay, circulating flow and spillback at adjacent signals. Only allocate signal agents to controlled intersections.
+4. **Grade separation.** Add bridge levels, underpasses, ramps and merge behavior. Test that vehicles cannot turn at crossings on different levels. Use elevation-aware rendering and compare throughput, detour distance and downstream queues under matched demand.

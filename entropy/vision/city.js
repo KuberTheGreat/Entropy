@@ -1,10 +1,10 @@
 // Orthographic twin in SUMO world coordinates. Static scenery is cached per view.
-const tau = Math.PI * 2;
-const light = { G: "#57ffb0", g: "#57ffb0", y: "#ffce59", r: "#ff5364" };
-const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
-const mix = (a, b, t) => a + (b - a) * t;
+window.createCity = function createCity(canvases, inspect) {
+  const tau = Math.PI * 2;
+  const light = { G: "#57ffb0", g: "#57ffb0", y: "#ffce59", r: "#ff5364" };
+  const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+  const mix = (a, b, t) => a + (b - a) * t;
 
-export function createCity(canvases, inspect) {
   let net, cx, cy, dx, dy, bounds, layers, selection, frames, old, start, length;
   const flat = (n) => [...new Set(n)].sort((a, b) => a - b);
   const cam = { zoom: 1, x: 0, y: 0, plan: false };
@@ -570,6 +570,7 @@ export function createCity(canvases, inspect) {
       if (net) network(net);
     };
     canvas.onwheel = (e) => {
+      if (canvas.dataset.scroll === "page") return;
       e.preventDefault();
       zoom(e.deltaY > 0 ? 0.9 : 1.11);
     };
@@ -618,4 +619,4 @@ export function createCity(canvases, inspect) {
       tick(start);
     },
   };
-}
+};
